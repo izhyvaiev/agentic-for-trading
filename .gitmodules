@@ -1,0 +1,63 @@
+[submodule "aggregation"]
+	path = aggregation
+	url = git@github.com:Cynomi/aggregation.git
+[submodule "assignees"]
+	path = assignees
+	url = git@github.com:Cynomi/assignees.git
+[submodule "authorization"]
+	path = authorization
+	url = git@github.com:Cynomi/authorization.git
+[submodule "backend"]
+	path = backend
+	url = git@github.com:Cynomi/backend.git
+[submodule "business-continuity"]
+	path = business-continuity
+	url = git@github.com:Cynomi/business-continuity.git
+[submodule "compliance"]
+	path = compliance
+	url = git@github.com:Cynomi/compliance.git
+[submodule "dashboard"]
+	path = dashboard
+	url = git@github.com:Cynomi/dashboard.git
+[submodule "content-management"]
+	path = content-management
+	url = git@github.com:Cynomi/content-management.git
+[submodule "elasticsearch-management"]
+	path = elasticsearch-management
+	url = git@github.com:Cynomi/elasticsearch-management.git
+[submodule "events"]
+	path = events
+	url = git@github.com:Cynomi/events.git
+[submodule "file-storage"]
+	path = file-storage
+	url = git@github.com:Cynomi/file-storage.git
+[submodule "findings"]
+	path = findings
+	url = git@github.com:Cynomi/findings.git
+[submodule "notifications"]
+	path = notifications
+	url = git@github.com:Cynomi/notifications.git
+[submodule "questionnaires"]
+	path = questionnaires
+	url = git@github.com:Cynomi/questionnaires.git
+[submodule "report-service"]
+	path = report-service
+	url = git@github.com:Cynomi/report-service.git
+[submodule "risks"]
+	path = risks
+	url = git@github.com:Cynomi/risks.git
+[submodule "rule-engine"]
+	path = rule-engine
+	url = git@github.com:Cynomi/rule-engine.git
+[submodule "scores"]
+	path = scores
+	url = git@github.com:Cynomi/scores.git
+[submodule "pax8"]
+	path = pax8
+	url = git@github.com:Cynomi/pax8.git
+[submodule "solutions"]
+	path = solutions
+	url = git@github.com:Cynomi/solutions.git
+[submodule "users"]
+	path = users
+	url = git@github.com:Cynomi/users.git
