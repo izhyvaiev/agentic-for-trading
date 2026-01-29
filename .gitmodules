@@ -61,3 +61,21 @@
 [submodule "users"]
 	path = users
 	url = git@github.com:Cynomi/users.git
+[submodule "common"]
+	path = common
+	url = git@github.com:Cynomi/common.git
+[submodule "nestjs-typeorm"]
+	path = nestjs-typeorm
+	url = git@github.com:Cynomi/nestjs-typeorm.git
+[submodule "nestjs-elastic"]
+	path = nestjs-elastic
+	url = git@github.com:Cynomi/nestjs-elastic.git
+[submodule "nestjs-helpers"]
+	path = nestjs-helpers
+	url = git@github.com:Cynomi/nestjs-helpers.git
+[submodule "nestjs-kafka"]
+	path = nestjs-kafka
+	url = git@github.com:Cynomi/nestjs-kafka.git
+[submodule "nestjs-apm"]
+	path = nestjs-apm
+	url = git@github.com:Cynomi/nestjs-apm.git
