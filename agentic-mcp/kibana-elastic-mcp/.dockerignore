@@ -1,0 +1,16 @@
+node_modules
+npm-debug.log
+.env
+.env.test
+.env.local
+.git
+.gitignore
+tests
+*.test.ts
+tsconfig.json
+jest.config.js
+.eslintrc.json
+.prettierrc.json
+README.md
+.vscode
+.idea

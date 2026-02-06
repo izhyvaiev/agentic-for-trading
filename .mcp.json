@@ -68,6 +68,29 @@
         "analyze_db_health",
         "get_top_queries"
       ]
+    },
+    "postgres-pax8": {
+      "command": "./agentic-mcp/scripts/run-postgres-mcp.sh",
+      "args": ["pax8"],
+      "alwaysAllow": [
+        "explain_query",
+        "analyze_workload_indexes",
+        "analyze_query_indexes",
+        "analyze_db_health",
+        "get_top_queries"
+      ]
+    },
+    "ckb-pax8": {
+      "command": "./agentic-mcp/scripts/run-ckb-mcp.sh",
+      "args": ["pax8"]
+    },
+    "elaticsearch": {
+      "command": "uvx",
+      "args": [
+        "mcp-proxy",
+        "--transport=streamablehttp",
+        "http://localhost:8085/mcp"
+      ]
     }
   }
 }

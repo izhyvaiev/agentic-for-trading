@@ -35,5 +35,13 @@
       "command": "${workspaceFolder}/agentic-mcp/scripts/run-ckb-mcp.sh",
       "args": ["report-service"]
     },
+    "elaticsearch": {
+      "command": "uvx",
+      "args": [
+        "mcp-proxy",
+        "--transport=streamablehttp",
+        "http://localhost:8085/mcp"
+      ]
+    }
   }
 }

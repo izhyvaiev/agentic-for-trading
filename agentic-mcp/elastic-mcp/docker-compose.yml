@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  elasticsearch-http:
+    image: docker.elastic.co/mcp/elasticsearch
+    container_name: elasticsearch_mcp
+    ports:
+      - "8085:8080"
+    environment:
+      - ES_URL=${ES_URL:-http://host.docker.internal:9200}
+      - ES_USERNAME=${ES_USERNAME:-elastic}
+      - ES_PASSWORD=${ES_PASSWORD:-elastic}
+    command: http

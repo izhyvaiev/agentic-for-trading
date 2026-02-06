@@ -3,3 +3,7 @@
 .env
 .ckb
 index.scip
+common
+./common
+common/*
+./common/*
