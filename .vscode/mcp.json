@@ -1,0 +1,39 @@
+{
+  "servers": {
+    "mcp-atlassian": {
+      "command": "${workspaceFolder}/agentic-mcp/scripts/run-atlassian-mcp.sh",
+      "env": {
+        "JIRA_URL": "https://cynomi.atlassian.net",
+        "JIRA_USERNAME": "ivan@cynomi.com",
+        "CONFLUENCE_URL": "https://cynomi.atlassian.net/wiki",
+        "CONFLUENCE_USERNAME": "ivan@cynomi.com"
+      }
+    },
+    "postgres-authorization": {
+      "command": "${workspaceFolder}/agentic-mcp/scripts/run-postgres-mcp.sh",
+      "args": ["authorization"]
+    },
+    "postgres-users": {
+      "command": "${workspaceFolder}/agentic-mcp/scripts/run-postgres-mcp.sh",
+      "args": ["users"]
+    },
+    "claude-context": {
+      "type": "stdio",
+      "command": "${workspaceFolder}/agentic-mcp/scripts/run-claude-context.sh",
+      "env": {
+        "EMBEDDING_PROVIDER": "OpenAI",
+        "EMBEDDING_MODEL": "text-embedding-3-large",
+        "MILVUS_ADDRESS": "127.0.0.1:19530",
+        "MILVUS_TOKEN": "local"
+      },
+    },
+    "ckb-users": {
+      "command": "${workspaceFolder}/agentic-mcp/scripts/run-ckb-mcp.sh",
+      "args": ["users"]
+    },
+    "ckb-reports": {
+      "command": "${workspaceFolder}/agentic-mcp/scripts/run-ckb-mcp.sh",
+      "args": ["report-service"]
+    },
+  }
+}

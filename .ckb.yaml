@@ -1,0 +1,12 @@
+# .ckb.yaml
+project:
+  language: typescript
+  indexers:
+    - name: scip-typescript
+      config:
+        project_root: .
+  # Explicitly tell ckb which folders to ignore if you have Go code lying around
+  exclude:
+    - "**/*.go"
+    - "go.mod"
+    - "go.sum"

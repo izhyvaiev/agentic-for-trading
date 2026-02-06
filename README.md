@@ -4,10 +4,17 @@ To init submodules run
 submodule update --init --recursive
 ```
 
-To install postgres MCP
+You'll need uv to use MCPs:
 
+```bash
+brew install uv
 ```
-docker run -p 8000:8000 \
-  -e DATABASE_URI=postgresql://username:password@localhost:5432/dbname \
-  crystaldba/postgres-mcp --access-mode=unrestricted --transport=sse
+
+
+Setup project .env
+
+```bash
+cp .env.example .env
 ```
+
+fill the .env with you values
