@@ -96,5 +96,9 @@
       "type": "stdio",
       "command": "./agentic-mcp/scripts/run-figma-mcp.sh"
     }
-  }
+  },
+    "kibana-support-us": {
+      "type": "stdio",
+      "command": "${workspaceFolder}/agentic-mcp/scripts/run-kibana-mcp.sh"
+    }
 }
