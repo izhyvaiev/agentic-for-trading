@@ -91,6 +91,10 @@
         "--transport=streamablehttp",
         "http://localhost:8085/mcp"
       ]
+    },
+    "figma-mcp": {
+      "type": "stdio",
+      "command": "./agentic-mcp/scripts/run-figma-mcp.sh"
     }
   }
 }
