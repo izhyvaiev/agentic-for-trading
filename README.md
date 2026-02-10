@@ -1,7 +1,9 @@
 To init submodules run
  
 ```bash
-submodule update --init --recursive
+git submodule update --init --recursive
+aws sso login
+./scripts/checkout-pull-install.sh
 ```
 
 You'll need uv to use MCPs:
