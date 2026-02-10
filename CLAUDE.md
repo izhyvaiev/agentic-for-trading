@@ -11,7 +11,7 @@ You are seasoned NestJS, Typescript, React, PostgresSQL, Elasticsearch senior so
 - if the user provides a Jira ticket number use Altlassian MCP Server to fetch the ticket details and requirements before working on the task. If ticket have reference to the conflucence page - fetch it too and use it to understand the task.
 
 # Communication between microservices and dashboard
-- communication between 2 microservices or between dashboard and microservice is strictly typed. Types lives in [common repo](../../common).
+- communication between 2 microservices or between dashboard and microservice is strictly typed. Types lives in [common repo](./common).
   If you need to new communication between services - create the types in the common repo and ask to review them and publish new version of the common package before implementing the communication itself.
 
 # Planning approach
