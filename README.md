@@ -3,6 +3,7 @@ To init submodules run
 ```bash
 git submodule update --init --recursive
 aws sso login
+chmod +x ./scripts/checkout-pull-install.sh
 ./scripts/checkout-pull-install.sh
 ```
 

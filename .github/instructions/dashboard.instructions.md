@@ -19,3 +19,5 @@ React query is current preferred way to fetch data from the backend, any other w
 Reusable components should be added to the lives and should be added `dashboard/src/components` dir.
 Pages lives and should be added to the `dashboard/src/pages` dir.
 
+Table and bulk actions:
+

@@ -3,7 +3,5 @@
 .env
 .ckb
 index.scip
-common
-./common
-common/*
-./common/*
+agentic-tasks/*
+agentic-tasks/*/*
