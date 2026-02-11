@@ -3,5 +3,3 @@
 .env
 .ckb
 index.scip
-agentic-tasks/*
-agentic-tasks/*/*
