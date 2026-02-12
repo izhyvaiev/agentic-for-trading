@@ -4,9 +4,7 @@
       "command": "./agentic-mcp/scripts/run-atlassian-mcp.sh",
       "env": {
         "JIRA_URL": "https://cynomi.atlassian.net",
-        "JIRA_USERNAME": "ivan@cynomi.com",
-        "CONFLUENCE_URL": "https://cynomi.atlassian.net/wiki",
-        "CONFLUENCE_USERNAME": "ivan@cynomi.com"
+        "CONFLUENCE_URL": "https://cynomi.atlassian.net/wiki"
       },
       "alwaysAllow": [
         "confluence_search_user",
@@ -47,59 +45,66 @@
         "get_indexing_status"
       ]
     },
-    "postgres-authorization": {
-      "command": "./agentic-mcp/scripts/run-postgres-mcp.sh",
-      "args": ["authorization"],
+    "postgres": {
+      "type": "http",
+      "url": "http://localhost:8787/mcp",
       "alwaysAllow": [
         "explain_query",
         "analyze_workload_indexes",
         "analyze_query_indexes",
         "analyze_db_health",
-        "get_top_queries"
+        "get_top_queries",
+        "set_context",
+        "show_current_context",
+        "list_contexts"
       ]
     },
-    "postgres-users": {
-      "command": "./agentic-mcp/scripts/run-postgres-mcp.sh",
-      "args": ["users"],
+    "ckb": {
+      "type": "http",
+      "url": "http://localhost:8777/mcp",
       "alwaysAllow": [
-        "explain_query",
-        "analyze_workload_indexes",
-        "analyze_query_indexes",
-        "analyze_db_health",
-        "get_top_queries"
+        "explore",
+        "understand",
+        "prepareChange",
+        "batchGet",
+        "batchSearch",
+        "searchSymbols",
+        "getSymbol",
+        "explainSymbol",
+        "explainFile",
+        "findReferences",
+        "getCallGraph",
+        "traceUsage",
+        "getArchitecture",
+        "getModuleOverview",
+        "listKeyConcepts",
+        "analyzeImpact",
+        "getHotspots",
+        "planRefactor",
+        "getStatus",
+        "set_context",
+        "show_current_context",
+        "list_contexts"
       ]
-    },
-    "postgres-pax8": {
-      "command": "./agentic-mcp/scripts/run-postgres-mcp.sh",
-      "args": ["pax8"],
-      "alwaysAllow": [
-        "explain_query",
-        "analyze_workload_indexes",
-        "analyze_query_indexes",
-        "analyze_db_health",
-        "get_top_queries"
-      ]
-    },
-    "ckb-pax8": {
-      "command": "./agentic-mcp/scripts/run-ckb-mcp.sh",
-      "args": ["pax8"]
     },
     "elaticsearch": {
-      "command": "uvx",
-      "args": [
-        "mcp-proxy",
-        "--transport=streamablehttp",
-        "http://localhost:8085/mcp"
-      ]
+      "type": "http",
+      "url": "http://localhost:8085/mcp",
+      "alwaysAllow": [ "list_indices","get_mappings", "get_shards", "esql", "search" ]
     },
     "figma-mcp": {
       "type": "stdio",
       "command": "./agentic-mcp/scripts/run-figma-mcp.sh"
     },
-    "kibana-support-us": {
+    "kibana-support-logs-us": {
       "type": "stdio",
       "command": "./agentic-mcp/scripts/run-kibana-mcp.sh",
       "args": ["US_LOGS"]
+    },
+    "kibana-support-logs-eu": {
+      "type": "stdio",
+      "command": "./agentic-mcp/scripts/run-kibana-mcp.sh",
+      "args": ["EU_LOGS"]
     }
   }
 }

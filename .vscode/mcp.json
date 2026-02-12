@@ -9,13 +9,9 @@
         "CONFLUENCE_USERNAME": "ivan@cynomi.com"
       }
     },
-    "postgres-authorization": {
-      "command": "${workspaceFolder}/agentic-mcp/scripts/run-postgres-mcp.sh",
-      "args": ["authorization"]
-    },
-    "postgres-users": {
-      "command": "${workspaceFolder}/agentic-mcp/scripts/run-postgres-mcp.sh",
-      "args": ["users"]
+    "postgres": {
+      "type": "http",
+      "url": "http://localhost:8787/mcp",
     },
     "claude-context": {
       "type": "stdio",
@@ -27,21 +23,13 @@
         "MILVUS_TOKEN": "local"
       },
     },
-    "ckb-users": {
-      "command": "${workspaceFolder}/agentic-mcp/scripts/run-ckb-mcp.sh",
-      "args": ["users"]
-    },
-    "ckb-reports": {
-      "command": "${workspaceFolder}/agentic-mcp/scripts/run-ckb-mcp.sh",
-      "args": ["report-service"]
+    "ckb": {
+      "type": "http",
+      "url": "http://localhost:8777/mcp"
     },
     "elaticsearch": {
-      "command": "uvx",
-      "args": [
-        "mcp-proxy",
-        "--transport=streamablehttp",
-        "http://localhost:8085/mcp"
-      ]
+      "type": "http",
+      "url":"http://localhost:8085/mcp"
     },
     "figma-mcp": {
       "type": "stdio",

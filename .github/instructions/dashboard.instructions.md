@@ -21,3 +21,14 @@ Pages lives and should be added to the `dashboard/src/pages` dir.
 
 Table and bulk actions:
 
+- For table bulk actions table component has 2 properties: `activeActions?: ActiveAction[];` and `dataActions?: DataActionGroup;`.
+- activeActions is intended to be used for the confirmation only options, like "Delete selected", which shows simple confirmation dialog, and on confirm calls the provided callback with the selected rows ids.
+- dataActions is intended to be used for options that require additional data from the user. Example of dataActions is `./dashboard/src/pages/tasks/TasksPage.jsx` where status, priority owner, plan and due date can be set using dropdown selectors for selected tasks.
+- dataActions should be implemented as in provided example, they should NOT be implemented as a separate modal with a form
+- any new bulk actions should follow existing patterns in the codebase. Any new patterns should be discussed and approved before implementation.
+
+# Code relations and analysis
+
+You can use `ckb` MCP with `dashboard` context to analyse the code
+
+
