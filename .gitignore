@@ -3,3 +3,5 @@
 .env
 .ckb
 index.scip
+*/*/node_modules
+*/*/dist

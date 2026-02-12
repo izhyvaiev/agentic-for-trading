@@ -1,0 +1,23 @@
+{
+  "command": "../scripts/run-postgres-mcp.sh",
+  "contexts": [
+    "authorization",
+    "businesscontinuity",
+    "cms",
+    "compliance",
+    "esm",
+    "events",
+    "fileupload",
+    "findings",
+    "questionnaires",
+    "report",
+    "risks",
+    "scores",
+    "solutions",
+    "users"
+  ],
+  "port": 8787,
+  "healthPort": 8788,
+  "logLevel": "info",
+  "toolCallTimeoutMs": 30000
+}

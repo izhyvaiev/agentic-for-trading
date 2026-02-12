@@ -79,3 +79,6 @@
 [submodule "nestjs-apm"]
 	path = nestjs-apm
 	url = git@github.com:Cynomi/nestjs-apm.git
+[submodule "content-items"]
+	path = content-items
+	url = git@github.com:Cynomi/content-items.git
