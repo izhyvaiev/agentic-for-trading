@@ -1,5 +1,5 @@
 {
-  "command": "../scripts/run-postgres-mcp.sh",
+  "command": "../scripts/run-ckb-mcp.sh",
   "contexts": [
     "aggregation",
     "assignees",
