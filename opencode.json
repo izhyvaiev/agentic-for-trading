@@ -11,14 +11,8 @@
       }
     },
     "claude-context": {
-      "type": "local",
-      "command": ["./agentic-mcp/scripts/run-claude-context.sh"],
-      "environment": {
-        "EMBEDDING_PROVIDER": "OpenAI",
-        "EMBEDDING_MODEL": "text-embedding-3-large",
-        "MILVUS_ADDRESS": "127.0.0.1:19530",
-        "MILVUS_TOKEN": "local"
-      }
+      "type": "remote",
+      "url": "http://localhost:8767/mcp"
     },
     "postgres": {
       "type": "remote",

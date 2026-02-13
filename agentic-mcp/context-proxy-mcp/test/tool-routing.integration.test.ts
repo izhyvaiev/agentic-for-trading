@@ -92,4 +92,39 @@ describe('Tool routing', () => {
     });
     expect((contextAfterSwitch.structuredContent as { contextName: string }).contextName).toBe('users');
   });
+
+  it('auto-selects single context and hides context selection tools', async () => {
+    upstreamManager = new UpstreamManager({
+      command: `node --import tsx ${mockServerPath}`,
+      contexts: ['users'],
+    });
+    await upstreamManager.start();
+
+    const sessionManager = new SessionManager('users');
+    const toolRouter = new ToolRouter(upstreamManager, sessionManager);
+    proxyServer = await startStreamableHttpServer({
+      port: 0,
+      toolRouter,
+      sessionManager,
+    });
+
+    client = new Client({
+      name: 'proxy-single-context-test-client',
+      version: '1.0.0',
+    });
+
+    const transport = new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${proxyServer.port}/mcp`));
+    await client.connect(transport);
+
+    const listToolsResult = await client.listTools();
+    expect(listToolsResult.tools.some((tool) => tool.name === 'list_contexts')).toBe(false);
+    expect(listToolsResult.tools.some((tool) => tool.name === 'set_context')).toBe(false);
+    expect(listToolsResult.tools.some((tool) => tool.name === 'show_current_context')).toBe(false);
+
+    const contextResult = await client.callTool({
+      name: 'get_context_name',
+      arguments: {},
+    });
+    expect((contextResult.structuredContent as { contextName: string }).contextName).toBe('users');
+  });
 });

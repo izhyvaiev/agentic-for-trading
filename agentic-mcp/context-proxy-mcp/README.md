@@ -2,7 +2,7 @@
 
 `context-proxy-mcp` is a Streamable HTTP MCP proxy that starts one stdio MCP process per context and routes tool calls to the context selected for each MCP session.
 
-It also adds three proxy-local tools:
+When multiple contexts are configured, it also adds three proxy-local tools:
 
 - `list_contexts`
 - `set_context`
@@ -86,7 +86,7 @@ Example:
 
 ## Proxy-local tools
 
-These tools are always available in `tools/list`:
+If two or more contexts are configured, these tools are available in `tools/list`:
 
 - `list_contexts`
   - input: `{}`
@@ -99,9 +99,11 @@ These tools are always available in `tools/list`:
   - input: `{}`
   - output: `{ "currentContext": "users" }` or `{ "currentContext": null }`
 
-Any non-local tool call requires a selected context first. If not set, the proxy returns:
+When multiple contexts are configured, any non-local tool call requires a selected context first. If not set, the proxy returns:
 
 - `No context selected for this session. Call set_context first.`
+
+If exactly one context is configured, that context is auto-selected for every new session and the three proxy-local tools are not exposed.
 
 ## Health behavior
 

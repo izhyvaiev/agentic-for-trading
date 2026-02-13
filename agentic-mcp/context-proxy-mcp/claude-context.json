@@ -1,0 +1,8 @@
+{
+  "command": "../scripts/run-claude-context.sh",
+  "contexts": ["default"],
+  "port": 8767,
+  "healthPort": 8768,
+  "logLevel": "info",
+  "toolCallTimeoutMs": 30000
+}

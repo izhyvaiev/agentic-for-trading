@@ -13,6 +13,7 @@ export const healthcheck = (): string => 'ok';
 export const run = async (): Promise<void> => {
   const config = parseConfig(process.argv);
   const logger = new Logger(config.logLevel);
+  console.error(process.argv, config);
 
   const upstreamManager = new UpstreamManager({
     command: config.command,
@@ -23,7 +24,8 @@ export const run = async (): Promise<void> => {
 
   await upstreamManager.start();
 
-  const sessionManager = new SessionManager();
+  const defaultContext = config.contexts.length === 1 ? config.contexts[0] : null;
+  const sessionManager = new SessionManager(defaultContext);
   const toolRouter = new ToolRouter(upstreamManager, sessionManager, logger);
   const server = await startStreamableHttpServer({
     port: config.port,

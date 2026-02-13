@@ -31,8 +31,8 @@
       ]
     },
     "claude-context": {
-      "type": "stdio",
-      "command": "./agentic-mcp/scripts/run-claude-context.sh",
+      "type": "streamable-http",
+      "url": "http://localhost:8767/mcp",
       "env": {
         "EMBEDDING_PROVIDER": "OpenAI",
         "EMBEDDING_MODEL": "text-embedding-3-large",
@@ -46,7 +46,7 @@
       ]
     },
     "postgres": {
-			"type": "streamable-http",
+      "type": "streamable-http",
       "url": "http://localhost:8787/mcp",
       "alwaysAllow": [
         "explain_query",
@@ -60,7 +60,7 @@
       ]
     },
     "ckb": {
-			"type": "streamable-http",
+      "type": "streamable-http",
       "url": "http://localhost:8777/mcp",
       "alwaysAllow": [
         "explore",

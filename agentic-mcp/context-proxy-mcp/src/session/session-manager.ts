@@ -6,6 +6,11 @@ type SessionState = {
 
 export class SessionManager {
   private readonly sessions = new Map<string, SessionState>();
+  private readonly defaultContext: string | null;
+
+  public constructor(defaultContext: string | null = null) {
+    this.defaultContext = defaultContext;
+  }
 
   public ensureSession(sessionId: string): SessionState {
     const existing = this.sessions.get(sessionId);
@@ -15,7 +20,7 @@ export class SessionManager {
 
     const now = Date.now();
     const state: SessionState = {
-      currentContext: null,
+      currentContext: this.defaultContext,
       createdAt: now,
       updatedAt: now,
     };

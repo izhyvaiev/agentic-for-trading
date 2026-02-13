@@ -28,45 +28,49 @@ export class ToolRouter {
   private readonly sessionManager: SessionManager;
   private readonly localTools: Tool[];
   private readonly logger?: Logger;
+  private readonly supportsContextSelection: boolean;
 
   public constructor(upstreamManager: UpstreamManager, sessionManager: SessionManager, logger?: Logger) {
     this.upstreamManager = upstreamManager;
     this.sessionManager = sessionManager;
     this.logger = logger;
-    this.localTools = [
-      {
-        name: LOCAL_TOOL_NAMES.listContexts,
-        description: 'Lists available context names',
-        inputSchema: {
-          type: 'object',
-          properties: {},
-          additionalProperties: false,
-        },
-      },
-      {
-        name: LOCAL_TOOL_NAMES.setContext,
-        description: 'Sets the active context for current MCP session',
-        inputSchema: {
-          type: 'object',
-          properties: {
-            name: {
-              type: 'string',
+    this.supportsContextSelection = this.upstreamManager.getContexts().length > 1;
+    this.localTools = this.supportsContextSelection
+      ? [
+          {
+            name: LOCAL_TOOL_NAMES.listContexts,
+            description: 'Lists available context names',
+            inputSchema: {
+              type: 'object',
+              properties: {},
+              additionalProperties: false,
             },
           },
-          required: ['name'],
-          additionalProperties: false,
-        },
-      },
-      {
-        name: LOCAL_TOOL_NAMES.showCurrentContext,
-        description: 'Shows currently selected context for current MCP session',
-        inputSchema: {
-          type: 'object',
-          properties: {},
-          additionalProperties: false,
-        },
-      },
-    ];
+          {
+            name: LOCAL_TOOL_NAMES.setContext,
+            description: 'Sets the active context for current MCP session',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                name: {
+                  type: 'string',
+                },
+              },
+              required: ['name'],
+              additionalProperties: false,
+            },
+          },
+          {
+            name: LOCAL_TOOL_NAMES.showCurrentContext,
+            description: 'Shows currently selected context for current MCP session',
+            inputSchema: {
+              type: 'object',
+              properties: {},
+              additionalProperties: false,
+            },
+          },
+        ]
+      : [];
   }
 
   public listTools(): Tool[] {
@@ -83,15 +87,15 @@ export class ToolRouter {
   ): Promise<CallToolResult> {
     this.sessionManager.ensureSession(sessionId);
 
-    if (toolName === LOCAL_TOOL_NAMES.listContexts) {
+    if (this.supportsContextSelection && toolName === LOCAL_TOOL_NAMES.listContexts) {
       return createJsonToolResult({ contexts: this.upstreamManager.getContexts() });
     }
 
-    if (toolName === LOCAL_TOOL_NAMES.showCurrentContext) {
+    if (this.supportsContextSelection && toolName === LOCAL_TOOL_NAMES.showCurrentContext) {
       return createJsonToolResult({ currentContext: this.sessionManager.getCurrentContext(sessionId) });
     }
 
-    if (toolName === LOCAL_TOOL_NAMES.setContext) {
+    if (this.supportsContextSelection && toolName === LOCAL_TOOL_NAMES.setContext) {
       const contextName = args?.name;
       if (typeof contextName !== 'string' || contextName.length === 0) {
         return createJsonToolResult({ error: "'name' must be a non-empty string" }, true);

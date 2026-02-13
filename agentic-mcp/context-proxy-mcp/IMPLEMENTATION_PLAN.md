@@ -7,11 +7,13 @@ Build a Node.js/TypeScript MCP proxy server that:
 - Starts multiple underlying **stdio** MCP servers (one per logical context, eg `users`, `authorization`, `pax`) using a shared base command plus the context name appended as the last CLI argument.
 - Exposes a single **MCP Streamable HTTP** endpoint to agent clients.
 - Proxies the _same_ tool surface from any underlying MCP, depending on the selected context.
-- Adds three proxy-local tools:
+- Adds three proxy-local tools when 2+ contexts are configured:
   - `list_contexts`
   - `set_context`
   - `show_current_context`
-- Maintains context **per MCP session** (context defaults to empty). Calling any proxied underlying tool without selecting context must return an error.
+- Maintains context **per MCP session**:
+  - with 2+ contexts, context defaults to empty and proxied calls fail until `set_context` is used.
+  - with exactly 1 context, that context is auto-selected and proxy-local context tools are not exposed.
 
 ---
 
