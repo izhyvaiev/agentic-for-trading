@@ -33,12 +33,6 @@
     "claude-context": {
       "type": "streamable-http",
       "url": "http://localhost:8767/mcp",
-      "env": {
-        "EMBEDDING_PROVIDER": "OpenAI",
-        "EMBEDDING_MODEL": "text-embedding-3-large",
-        "MILVUS_ADDRESS": "127.0.0.1:19530",
-        "MILVUS_TOKEN": "local"
-      },
       "alwaysAllow": [
         "index_codebase",
         "search_code",
@@ -94,21 +88,34 @@
         "--transport=streamablehttp",
         "http://localhost:8085/mcp"
       ],
-      "alwaysAllow": [ "list_indices","get_mappings", "get_shards", "esql", "search" ]
+      "alwaysAllow": [
+        "list_indices",
+        "get_mappings",
+        "get_shards",
+        "esql",
+        "search"
+      ]
     },
     "figma-mcp": {
       "type": "stdio",
-      "command": "./agentic-mcp/scripts/run-figma-mcp.sh"
+      "command": "./agentic-mcp/scripts/run-figma-mcp.sh",
+      "alwaysAllow": [
+        "get_figma_data"
+      ]
     },
     "kibana-support-logs-us": {
       "type": "stdio",
       "command": "./agentic-mcp/scripts/run-kibana-mcp.sh",
-      "args": ["US_LOGS"]
+      "args": [
+        "US_LOGS"
+      ]
     },
     "kibana-support-logs-eu": {
       "type": "stdio",
       "command": "./agentic-mcp/scripts/run-kibana-mcp.sh",
-      "args": ["EU_LOGS"]
+      "args": [
+        "EU_LOGS"
+      ]
     }
   }
 }
