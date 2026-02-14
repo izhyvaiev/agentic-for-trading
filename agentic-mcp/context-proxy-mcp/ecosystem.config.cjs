@@ -3,17 +3,22 @@ module.exports = {
     {
       name: 'postgres',
       script: 'npm',
-      args: 'run start -- --config ./postgres.json',
+      args: 'run start -- --config ./configs/postgres.json',
     },
     {
       name: 'ckb',
       script: 'npm',
-      args: 'run start -- --config ./ckb.json',
+      args: 'run start -- --config ./configs/ckb.json',
     },
     {
       name: 'claude-context',
       script: 'npm',
-      args: 'run start -- --config ./claude-context.json',
+      args: 'run start -- --config ./configs/claude-context.json',
+    },
+    {
+      name: 'kibana',
+      script: 'npm',
+      args: 'run start -- --config ./configs/kibana.json',
     },
   ],
 };

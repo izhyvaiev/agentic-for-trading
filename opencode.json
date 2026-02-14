@@ -22,22 +22,22 @@
       "type": "remote",
       "url": "http://localhost:8777/mcp"
     },
+    "kibana": {
+      "type": "remote",
+      "url": "http://localhost:8757/mcp"
+    },
     "elaticsearch": {
       "type": "remote",
       "url": "http://localhost:8085/mcp"
     },
     "figma-mcp": {
       "type": "local",
-      "command": ["./agentic-mcp/scripts/run-figma-mcp.sh"],
-      "enabled": false
-    },
-    "kibana-support-us": {
-      "type": "local",
-      "command": ["./agentic-mcp/scripts/run-kibana-mcp.sh", "US_LOGS"],
-      "enabled": false
+      "command": ["./agentic-mcp/scripts/run-figma-mcp.sh"]
     }
   },
   "permission": {
+    "figma-mcp:get_figma_data": "allow",
+    "figma-mcp:download_figma_images": "allow",
     "claude-context:search_code": "allow",
     "claude-context:*": "ask",
     "elaticsearch:*": "allow",
@@ -75,6 +75,25 @@
     "postgres:list_contexts": "allow",
     "postgres:set_context": "allow",
     "postgres:show_current_context": "allow",
-    "postgres:execute_sql": "ask"
+    "postgres:execute_sql": "ask",
+    "kibana:get_status":  "allow",
+    "kibana:execute_kb_api":  "allow",
+    "kibana:search_kibana_api_paths":  "allow",
+    "kibana:list_all_kibana_api_paths":  "allow",
+    "kibana:get_kibana_api_detail":  "allow",
+    "kibana:get_available_spaces":  "allow",
+    "kibana:vl_search_saved_objects":  "allow",
+    "kibana:vl_get_saved_object":  "allow",
+    "kibana:analyze_object_dependencies":  "allow",
+    "kibana:analyze_deletion_impact":  "allow",
+    "kibana:check_dashboard_health":  "allow",
+    "kibana:scan_all_dashboards_health":  "allow",
+    "kibana:list_contexts":  "allow",
+    "kibana:set_context":  "allow",
+    "kibana:show_current_context": "allow",
+    "kibana:vl_bulk_delete_saved_objects":  "ask",
+    "kibana:vl_create_saved_object":  "ask",
+    "kibana:vl_update_saved_object":  "ask",
+    "kibana:vl_bulk_update_saved_objects":  "ask"
   }
 }

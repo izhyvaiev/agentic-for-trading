@@ -35,15 +35,9 @@
       "type": "stdio",
       "command": "${workspaceFolder}/agentic-mcp/scripts/run-figma-mcp.sh"
     },
-    "kibana-support-logs-us": {
-      "type": "stdio",
-      "command": "${workspaceFolder}/agentic-mcp/scripts/run-kibana-mcp.sh",
-      "args": ["US_LOGS"]
-    },
-    "kibana-support-logs-eu": {
-      "type": "stdio",
-      "command": "${workspaceFolder}/agentic-mcp/scripts/run-kibana-mcp.sh",
-      "args": ["EU_LOGS"]
+    "kibana": {
+      "type": "http",
+      "url":"http://localhost:8757/mcp"
     }
   }
 }

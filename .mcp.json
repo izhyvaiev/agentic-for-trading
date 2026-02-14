@@ -49,6 +49,9 @@
       "type": "http",
       "url": "http://localhost:8787/mcp",
       "alwaysAllow": [
+        "list_schemas",
+        "list_objects",
+        "get_object_details",
         "explain_query",
         "analyze_workload_indexes",
         "analyze_query_indexes",
@@ -94,17 +97,32 @@
     },
     "figma-mcp": {
       "type": "stdio",
-      "command": "./agentic-mcp/scripts/run-figma-mcp.sh"
+      "command": "./agentic-mcp/scripts/run-figma-mcp.sh",
+      "alwaysAllow": [
+        "get_figma_data",
+        "download_figma_images"
+      ]
     },
-    "kibana-support-logs-us": {
-      "type": "stdio",
-      "command": "./agentic-mcp/scripts/run-kibana-mcp.sh",
-      "args": ["US_LOGS"]
-    },
-    "kibana-support-logs-eu": {
-      "type": "stdio",
-      "command": "./agentic-mcp/scripts/run-kibana-mcp.sh",
-      "args": ["EU_LOGS"]
+    "kibana": {
+      "type": "http",
+      "url": "http://localhost:8757/mcp",
+      "alwaysAllow": [
+        "get_status",
+        "execute_kb_api",
+        "search_kibana_api_paths",
+        "list_all_kibana_api_paths",
+        "get_kibana_api_detail",
+        "get_available_spaces",
+        "vl_search_saved_objects",
+        "vl_get_saved_object",
+        "analyze_object_dependencies",
+        "analyze_deletion_impact",
+        "check_dashboard_health",
+        "scan_all_dashboards_health",
+        "list_contexts",
+        "set_context",
+        "show_current_context"
+      ]
     }
   }
 }

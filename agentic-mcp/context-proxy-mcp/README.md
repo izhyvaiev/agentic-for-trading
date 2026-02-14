@@ -1,3 +1,12 @@
+# Usage steps
+
+```bash
+npm install
+npm install -g pm2
+pm2 start ecosystem.config.cjs
+```
+
+
 # context-proxy-mcp
 
 `context-proxy-mcp` is a Streamable HTTP MCP proxy that starts one stdio MCP process per context and routes tool calls to the context selected for each MCP session.
