@@ -1,6 +1,6 @@
 Orchestrate the bugfixing process
 
-1) Delegate the task to the Debug agent to diagnose and locate the 
+1) Delegate the task to the Debug agent to diagnose and locate the bug
 2) Optionally delegate the bugfixing to the code agent or let the debug agent fix it
 3) After bug is fixed run review agent to review uncommitted files in the dashboard submodule
 4) Run development agent to address the review
