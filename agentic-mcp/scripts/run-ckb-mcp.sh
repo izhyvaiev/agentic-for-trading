@@ -5,4 +5,5 @@ SUBMODULE="$1"
 
 cd "$(dirname "$0")/../../${SUBMODULE}"
 
-exec ckb mcp --watch
+exec ckb mcp 
+#--watch

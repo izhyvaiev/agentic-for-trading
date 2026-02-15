@@ -4,9 +4,7 @@
       "command": "${workspaceFolder}/agentic-mcp/scripts/run-atlassian-mcp.sh",
       "env": {
         "JIRA_URL": "https://cynomi.atlassian.net",
-        "JIRA_USERNAME": "ivan@cynomi.com",
-        "CONFLUENCE_URL": "https://cynomi.atlassian.net/wiki",
-        "CONFLUENCE_USERNAME": "ivan@cynomi.com"
+        "CONFLUENCE_URL": "https://cynomi.atlassian.net/wiki"
       }
     },
     "postgres": {
