@@ -1,6 +1,6 @@
 ---
 description: Review code changes locally. Use this mode when you need to review code changes. Ideal for reviewing uncommitted work before committing, comparing your branch against main/develop, or analyzing changes before merging.
-model: chutes/zai-org/GLM-5-TEE
+model: openai/gpt-5.2
 mode: all
 permission:
   edit: deny
@@ -11,6 +11,7 @@ permission:
     "git log*": allow
     "git blame*": allow
     "git show*": allow
+    "git status*": allow
     "grep *": allow
 
 ---
