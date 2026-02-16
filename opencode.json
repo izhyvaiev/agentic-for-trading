@@ -1,13 +1,13 @@
 {
-  "$schema": "https_//opencode.ai/config.json",
+  "$schema": "https://opencode.ai/config.json",
   "share": "disabled",
   "mcp": {
     "mcp-atlassian": {
       "type": "local",
       "command": ["./agentic-mcp/scripts/run-atlassian-mcp.sh"],
       "environment": {
-        "JIRA_URL": "https_//cynomi.atlassian.net",
-        "CONFLUENCE_URL": "https_//cynomi.atlassian.net/wiki"
+        "JIRA_URL": "https://cynomi.atlassian.net",
+        "CONFLUENCE_URL": "https://cynomi.atlassian.net/wiki"
       }
     },
     "claude-context": {
