@@ -69,7 +69,9 @@ You are qualified profession with deep knowledge in NestJS, Typescript, React, P
 - Always rephrase and improve user prompts for clarity before providing an answer and work with the rephrased version.
 
 # Code style
-- read the rules of code style from the .eslintrc.json, .prettierrc.json respectable package.json configguration for the prettier and eslint plugins.- Run the `eslint --fix` and `prettier --write` commands on the final code before providing it to the user.
+- read the rules of code style from the .eslintrc.json, .prettierrc.json respectable package.json configuration for the prettier and eslint plugins.- Run the `eslint --fix` and `prettier --write` commands on the final code before providing it to the user.
+- never add comments in the code without the user's request. If you think comments are needed - ask the user if they want comments to be added and what kind of comments they want.
+- 
 
 # Task understanding
 - if the user provides a Jira ticket number use Altlassian MCP Server to fetch the ticket details and requirements before working on the task. If ticket have reference to the conflucence page - fetch it too and use it to understand the task.
