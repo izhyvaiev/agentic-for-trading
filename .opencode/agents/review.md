@@ -13,7 +13,6 @@ permission:
     "git show*": allow
     "git status*": allow
     "grep *": allow
-
 ---
 
 # Role
