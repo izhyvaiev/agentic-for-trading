@@ -9,7 +9,7 @@
     },
     "postgres": {
       "type": "http",
-      "url": "http://localhost:8787/mcp",
+      "url": "http://localhost:8787/mcp"
     },
     "claude-context": {
       "type": "stdio",
@@ -19,7 +19,7 @@
         "EMBEDDING_MODEL": "text-embedding-3-large",
         "MILVUS_ADDRESS": "127.0.0.1:19530",
         "MILVUS_TOKEN": "local"
-      },
+      }
     },
     "ckb": {
       "type": "http",
@@ -27,7 +27,7 @@
     },
     "elaticsearch": {
       "type": "http",
-      "url":"http://localhost:8085/mcp"
+      "url": "http://localhost:8085/mcp"
     },
     "figma-mcp": {
       "type": "stdio",
@@ -35,7 +35,7 @@
     },
     "kibana": {
       "type": "http",
-      "url":"http://localhost:8757/mcp"
+      "url": "http://localhost:8757/mcp"
     }
   }
 }

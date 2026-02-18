@@ -39,11 +39,7 @@
         "MILVUS_ADDRESS": "127.0.0.1:19530",
         "MILVUS_TOKEN": "local"
       },
-      "alwaysAllow": [
-        "index_codebase",
-        "search_code",
-        "get_indexing_status"
-      ]
+      "alwaysAllow": ["index_codebase", "search_code", "get_indexing_status"]
     },
     "postgres": {
       "type": "http",
@@ -93,15 +89,18 @@
     "elaticsearch": {
       "type": "http",
       "url": "http://localhost:8085/mcp",
-      "alwaysAllow": [ "list_indices","get_mappings", "get_shards", "esql", "search" ]
+      "alwaysAllow": [
+        "list_indices",
+        "get_mappings",
+        "get_shards",
+        "esql",
+        "search"
+      ]
     },
     "figma-mcp": {
       "type": "stdio",
       "command": "./agentic-mcp/scripts/run-figma-mcp.sh",
-      "alwaysAllow": [
-        "get_figma_data",
-        "download_figma_images"
-      ]
+      "alwaysAllow": ["get_figma_data", "download_figma_images"]
     },
     "kibana": {
       "type": "http",
