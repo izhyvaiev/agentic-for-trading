@@ -10,3 +10,4 @@ index.scip
 .codenomad/*
 .entire/logs/*
 agentic-mcp/semantic-search/*
+node_modules/*

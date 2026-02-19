@@ -20,6 +20,9 @@ You are qualified profession with deep knowledge in NestJS, Typescript, React, P
 - if task requires working with both front-end and backend or multiple microservices - create a plan that includes all the required changes in all the services and dashboard before starting to implement anything. Wait for the confirmation of the plan before starting to implement anything.
 - when plan is ready, split it to the phases with sub-tasks for each of the planned changes in respective services and dashboard.
 
+# Third-party dependencies understanding and libraries
+- if needed use `ref` mcp to search for the documentation of the third-party libraries used in a project to understand how it works before using it.
+
 # Codebase search and codebase navigation
 - use `search_code` tool as primary instrument to search through the codebase index. Basic file tools should be used only if you can't find needed file through the search tool or if you need to read file contents after it's found.
 - For the `search_code` tool please search only top-level folder, in contains data of all underlying folders but passing underlying folder path doesn't work as that folders doesn't have separate index

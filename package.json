@@ -1,0 +1,10 @@
+{
+  "name": "agentic-development-tools",
+  "private": true,
+  "scripts": {
+    "fill-instructions": "tsx ./scripts/fill-instructions.ts"
+  },
+  "devDependencies": {
+    "tsx": "4.20.5"
+  }
+}

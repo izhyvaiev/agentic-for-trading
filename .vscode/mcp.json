@@ -36,6 +36,10 @@
     "kibana": {
       "type": "http",
       "url": "http://localhost:8757/mcp"
+    },
+    "ref": {
+      "type": "http",
+      "url": "https://api.ref.tools/mcp"
     }
   }
 }

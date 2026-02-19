@@ -122,6 +122,14 @@
         "set_context",
         "show_current_context"
       ]
+    },
+    "ref": {
+      "type": "http",
+      "url": "https://api.ref.tools/mcp",
+      "alwaysAllow": [
+        "read_url",
+        "search_documentation"
+      ]
     }
   }
 }

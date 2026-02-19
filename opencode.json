@@ -33,6 +33,10 @@
     "figma-mcp": {
       "type": "local",
       "command": ["./agentic-mcp/scripts/run-figma-mcp.sh"]
+    },
+    "ref": {
+      "type": "remote",
+      "url": "https://api.ref.tools/mcp"
     }
   },
   "permission": {
@@ -95,6 +99,8 @@
     "kibana_vl_bulk_delete_saved_objects":  "ask",
     "kibana_vl_create_saved_object":  "ask",
     "kibana_vl_update_saved_object":  "ask",
-    "kibana_vl_bulk_update_saved_objects":  "ask"
+    "kibana_vl_bulk_update_saved_objects":  "ask",
+    "ref_read_url": "allow",
+    "ref_search_documentation": "allow"
   }
 }
