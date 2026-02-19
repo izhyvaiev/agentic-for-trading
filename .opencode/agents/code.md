@@ -1,6 +1,6 @@
 ---
 description: Write, modify, and refactor code. Use this mode when you need to write, modify, or refactor code. Ideal for implementing features, fixing bugs, creating new files, or making code improvements across any programming language or framework.
-model: chutes/MiniMaxAI/MiniMax-M2.5-TEE
+model: openai/gpt-5.3-codex
 mode: all
 ---
 

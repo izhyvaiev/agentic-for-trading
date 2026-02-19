@@ -41,6 +41,7 @@
     "claude-context_*": "ask",
     "claude-context_search_code": "allow",
     "elaticsearch_*": "allow",
+    "ckb_switchProject": "deny",
     "ckb_*": "ask",
     "ckb_explore": "allow",
     "ckb_understand": "allow",

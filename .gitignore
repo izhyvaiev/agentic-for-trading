@@ -2,7 +2,11 @@
 .DS_Store
 .env
 .ckb
+.ckb/*
 index.scip
 */*/node_modules
 */*/dist
 *.CYN-*
+.codenomad/*
+.entire/logs/*
+agentic-mcp/semantic-search/*

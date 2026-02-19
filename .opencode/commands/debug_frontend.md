@@ -10,17 +10,7 @@ Orchestrate the bugfixing process
 3. After bug is fixed run agent with "review" subagent_type to review uncommitted files in the dashboard submodule
 4. Run agent with code subagent_type to address the review
 5. Run up to 2 cycles of review and fix in total if the review agent isn't hapy after the initial review, but do not run it more than twice
-6. Prepare the PR message in the format:
-
-```
-$1 Jira ticket Name
-
-# Why
-[$1 Jira ticket Name](https://cynomi.atlassian.net/browse/$1)
-
-# What is does
-- list the items that was done to fix the issue
-```
+6. Prepare the PR message using the `generate-pr-message` skill and the Jira ticket number as an argument
 
 Initial instruction for the debug agent:
 Read the bug $1 in Jira, including all comments and references it has to other jira tickets or confluence documents

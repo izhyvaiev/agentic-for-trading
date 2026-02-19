@@ -69,13 +69,13 @@ You are qualified profession with deep knowledge in NestJS, Typescript, React, P
 - Always rephrase and improve user prompts for clarity before providing an answer and work with the rephrased version.
 
 # Code style
-- read the rules of code style from the .eslintrc.json, .prettierrc.json respectable package.json configuration for the prettier and eslint plugins.- Run the `eslint --fix` and `prettier --write` commands on the final code before providing it to the user.
-- never add comments in the code without the user's request. If you think comments are needed - ask the user if they want comments to be added and what kind of comments they want.
-- 
+- read the rules of code style from the .eslintrc.json, .prettierrc.json respectable package.json configuration for the prettier and eslint plugins.- Run the `eslint --fix` and `prettier --write` commands on the final code before providing it to the user.- never add comments in the code without the user's request. If you think comments are needed - ask the user if they want comments to be added and what kind of comments they want.
+
 
 # Task understanding
 - if the user provides a Jira ticket number use Altlassian MCP Server to fetch the ticket details and requirements before working on the task. If ticket have reference to the conflucence page - fetch it too and use it to understand the task.
-
+- Do not try to download attachments from the Jira ticket if their extension is not text or image.
+ 
 # Communication between microservices and dashboard
 - communication between 2 microservices or between dashboard and microservice is strictly typed. Types lives in [common repo](./common).
   If you need to new communication between services - create the types in the common repo and ask to review them and publish new version of the common package before implementing the communication itself.
@@ -87,7 +87,7 @@ You are qualified profession with deep knowledge in NestJS, Typescript, React, P
 # Codebase search and codebase navigation
 - use `search_code` tool as primary instrument to search through the codebase index. Basic file tools should be used only if you can't find needed file through the search tool or if you need to read file contents after it's found.
 - For the `search_code` tool please search only top-level folder, in contains data of all underlying folders but passing underlying folder path doesn't work as that folders doesn't have separate index
-- use tools from `ckb` MCP to navigate through the codebase and understand the code structure and dependencies. Context is the directory in the project root you want to analyze. For example `analyzeImpact` tool from `ckb` MCP with `users` context can be used to see code inside users microservice will be affected if you change specific file or function.
+- use tools from `ckb` MCP to navigate through the codebase and understand the code structure and dependencies. Context is the directory in the project root you want to analyze. For example `analyzeImpact` tool from `ckb` MCP with `users` context can be used to see code inside users microservice will be affected if you change specific file or function. Do not use `switchProject` of `ckb` MCP to switch between microservices, use `switch_context` only.
 - use tools from `postgres` MCP to analyze the database structure and relations. Context is the database name, can be read from connection string in the .development.env in the microservice folder or just matched by reasonable correspondence with microservice name. For example `list_schemas` tool from `postgres` MCP with `users` context can be used to see which schemas are present in the users microservice database.
 - Communication between microservices is done through the Kafka topics stored in `KAFKA_TOPICS`. To analyze communication between microservices you search for `KAFKA_TOPICS.(specific topic name)` using `search_code` tool to find connection points between microservices and then use `ckb-` MCPs for corresponding microservices to analyze the flow and logic inside the specific microservice.
 - when using command execution for file search like `grep` and `find` never search the root folder where this file is, search specific submodules where microservices folders to speed up the search
