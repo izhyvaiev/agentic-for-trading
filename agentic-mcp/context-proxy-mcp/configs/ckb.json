@@ -28,7 +28,9 @@
     "nestjs-helpers",
     "nestjs-kafka",
     "nestjs-apm",
-    "content-items"
+    "content-items",
+    "minimatch",
+    "users"
   ],
   "port": 8777,
   "healthPort": 8778,
