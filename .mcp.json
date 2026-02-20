@@ -126,9 +126,66 @@
     "ref": {
       "type": "http",
       "url": "https://api.ref.tools/mcp",
+      "headers": {
+        "x-ref-api-key": "${REF_API_KEY}"
+      },
       "alwaysAllow": [
         "read_url",
         "search_documentation"
+      ]
+    },
+    "exa": {
+      "type": "http",
+      "url": "https://mcp.exa.ai/mcp?exaApiKey=${EXA_API_KEY}",
+      "alwaysAllow": [
+        "web_search_exa",
+        "get_code_context_exa",
+        "company_research_exa"
+      ]
+    },
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_MCP_PAT}"
+      },
+      "alwaysAllow": [
+        "github_get_me",
+        "github_search_repositories",
+        "github_search_code",
+        "github_search_users",
+        "github_search_issues",
+        "github_search_pull_requests",
+        "github_create_repository",
+        "github_list_branches",
+        "github_list_commits",
+        "github_get_commit",
+        "github_get_file_contents",
+        "github_delete_file",
+        "github_list_issues",
+        "github_list_issue_types",
+        "github_issue_read",
+        "github_issue_write",
+        "github_sub_issue_write",
+        "github_list_pull_requests",
+        "github_pull_request_read",
+        "github_create_pull_request",
+        "github_update_pull_request",
+        "github_pull_request_review_write",
+        "github_add_comment_to_pending_review",
+        "github_add_issue_comment",
+        "github_add_reply_to_pull_request_comment",
+        "github_request_copilot_review",
+        "github_assign_copilot_to_issue",
+        "github_merge_pull_request",
+        "github_list_releases",
+        "github_get_latest_release",
+        "github_get_release_by_tag",
+        "github_list_tags",
+        "github_get_tag",
+        "github_get_label",
+        "github_get_teams",
+        "github_get_team_members"
       ]
     }
   }

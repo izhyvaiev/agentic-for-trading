@@ -86,6 +86,9 @@ You are qualified profession with deep knowledge in NestJS, Typescript, React, P
 # Third-party dependencies understanding and libraries
 - if needed use `ref` mcp to search for the documentation of the third-party libraries used in a project to understand how it works before using it.
 
+# General knowledge
+- If you don't have knowledge about anything you need for the task you can use exa MCP to search for the information in the internet.
+- 
 # Codebase search and codebase navigation
 - use `search_code` tool as primary instrument to search through the codebase index. Basic file tools should be used only if you can't find needed file through the search tool or if you need to read file contents after it's found.
 - For the `search_code` tool please search only top-level folder, in contains data of all underlying folders but passing underlying folder path doesn't work as that folders doesn't have separate index
