@@ -27,3 +27,101 @@ Setup MCPs from README.md in the following order:
 - agentic-mcp/code-knowledge-backend
 - agentic-mcp/elastic-mcp
 - agentic-mcp/context-proxy-mcp
+
+
+Install AI assisted approval tool, to not manually approve all commands
+
+```bash
+npm install -g @abdo-el-mobayad/claude-code-fast-permission-hook
+cf-approve install
+```
+
+Select OpenAI as provider, use shared OpenAI key from bitwarden
+
+# Claude Setup
+
+```bash
+curl -fsSL https://claude.ai/install.sh | bash
+```
+in project dir run `claude` and answer questions
+
+```bash
+which claude
+```
+
+append to ~/.zshrc, replacing [PATH TO BINARY FROM "which claude"] with the output from the above command
+
+```
+claude() {
+  if [ -f .env ]; then
+    export $(cat .env | grep -v '^#' | xargs)
+  fi
+  command [PATH TO BINARY FROM "which claude"] "$@"
+}
+```
+
+Optionally install desktop app by downloading it from https://claude.com/download
+
+# Opencode Setup
+
+If you want AI assisted approval for OpenCode
+
+```bash
+npm i -g @webivan/opencode
+```
+
+otherwise
+
+```bash
+curl -fsSL https://opencode.ai/install | bash
+```
+
+run
+```bash
+which opencode
+```
+
+append to ~/.zshrc, replacing [PATH TO BINARY FROM "which opencode"] with the output from the above command
+
+```
+opencode() {
+  if [ -f .env ]; then
+    export $(cat .env | grep -v '^#' | xargs)
+  fi
+  command [PATH TO BINARY FROM "which opencode"] "$@"
+}
+```
+
+- run `opencode` in project dir
+- press `ctrl+p`, select "connect provider"
+- select OpenAI => ChatGPT Plus/Pro Browser => login into your cynomi chatgpt account
+- press `ctrl+p`, select "connect provider"
+- select "Github Copilot" => connect your copilot account
+
+Prefer OpenAI models over Coplot models. Copliot models except GPT-5.3-Codex have only 128K of context
+
+If you want GUI:
+- Download latest stable release from https://github.com/NeuralNomadsAI/CodeNomad/releases
+- Copy the binary into Applications
+- Allow permissions by:
+```
+xattr -l /Applications/CodeNomad.app
+xattr -dr com.apple.quarantine /Applications/CodeNomad.app
+```
+
+Create `opencode-env` file in the same directory your `which opencode` binary is located with the following content, replacing [PATH TO BINARY FROM "which opencode"] with the output from the above command
+
+```
+#!/bin/zsh
+if [ -f .env ]; then
+  export $(cat .env | grep -v '^#' | grep -v '^\s*$' | xargs)
+fi
+exec [PATH TO BINARY FROM "which opencode"] "$@"
+```
+
+run `chmod +x opencode-env`
+
+- Open CodeNomad from your Applications folder
+- Press "Advanced Settings" button below "Browse Folders"
+- insert path to "opencode-env" to "Enter Path to Opencode" field and press "Add"
+- Close settings and open your agentic-development folder in CodeNomad
