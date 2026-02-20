@@ -28,6 +28,7 @@ Setup MCPs from README.md in the following order:
 - agentic-mcp/elastic-mcp
 - agentic-mcp/context-proxy-mcp
 
+Install https://usegitai.com to have AI coded lines marked at git
 
 Install AI assisted approval tool, to not manually approve all commands
 
