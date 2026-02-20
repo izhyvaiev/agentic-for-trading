@@ -9,5 +9,7 @@ set +a
 exec uvx mcp-atlassian \
     --jira-token "${ALTLASSIAN_API_TOKEN}" \
     --jira-username "${ALTLASSIAN_USERNAME}" \
+    --jira-url https://cynomi.atlassian.net \
     --confluence-token "${ALTLASSIAN_API_TOKEN}" \
-    --confluence-username "${ALTLASSIAN_USERNAME}"
+    --confluence-username "${ALTLASSIAN_USERNAME}" \
+    --confluence-url https://cynomi.atlassian.net/wiki

@@ -1,11 +1,8 @@
 {
   "mcpServers": {
     "mcp-atlassian": {
-      "command": "./agentic-mcp/scripts/run-atlassian-mcp.sh",
-      "env": {
-        "JIRA_URL": "https://cynomi.atlassian.net",
-        "CONFLUENCE_URL": "https://cynomi.atlassian.net/wiki"
-      },
+      "type": "http",
+      "url": "http://localhost:8747/mcp",
       "alwaysAllow": [
         "confluence_search_user",
         "confluence_get_labels",
@@ -31,14 +28,8 @@
       ]
     },
     "claude-context": {
-      "type": "stdio",
-      "command": "./agentic-mcp/scripts/run-claude-context.sh",
-      "env": {
-        "EMBEDDING_PROVIDER": "OpenAI",
-        "EMBEDDING_MODEL": "text-embedding-3-large",
-        "MILVUS_ADDRESS": "127.0.0.1:19530",
-        "MILVUS_TOKEN": "local"
-      },
+      "type": "http",
+      "url": "http://localhost:8767/mcp",
       "alwaysAllow": ["index_codebase", "search_code", "get_indexing_status"]
     },
     "postgres": {

@@ -20,5 +20,10 @@ module.exports = {
       script: 'npm',
       args: 'run start -- --config ./configs/kibana.json',
     },
+    {
+      name: 'atlassian-mcp',
+      script: 'npm',
+      args: 'run start -- --config ./configs/atlassian.json',
+    },
   ],
 };

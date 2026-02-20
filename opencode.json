@@ -3,12 +3,8 @@
   "share": "disabled",
   "mcp": {
     "mcp-atlassian": {
-      "type": "local",
-      "command": ["./agentic-mcp/scripts/run-atlassian-mcp.sh"],
-      "environment": {
-        "JIRA_URL": "https://cynomi.atlassian.net",
-        "CONFLUENCE_URL": "https://cynomi.atlassian.net/wiki"
-      }
+      "type": "remote",
+      "url": "http://localhost:8747/mcp"
     },
     "claude-context": {
       "type": "remote",
