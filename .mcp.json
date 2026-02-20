@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "mcp-atlassian": {
+    "atlassian": {
       "type": "http",
       "url": "http://localhost:8747/mcp",
       "alwaysAllow": [
