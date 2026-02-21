@@ -6,11 +6,8 @@ agent: orchestrator
 Orchestrate the bugfixing process
 
 1. Delegate the task to the agent with "debug subagent" subagent_type to diagnose and locate the bug
-2. Delegate the bugfixing to the agent with "code" subagent_type or let the debug agent fix it
-3. After bug is fixed run agent with "review" subagent_type to review uncommitted files in the dashboard submodule
-4. Run agent with code subagent_type to address the review
-5. Run up to 2 cycles of review and fix in total if the review agent isn't hapy after the initial review, but do not run it more than twice
-6. Prepare the PR message using the `generate-pr-message` skill and the Jira ticket number as an argument
+2. Use the `code-and-review-cycle` skill to fix the bug and run review cycles
+3. Prepare the PR message using the `generate-pr-message` skill and the Jira ticket number as an argument
 
 Initial instruction for the debug agent:
 Read the bug $1 in Jira, including all comments and references it has to other jira tickets or confluence documents
