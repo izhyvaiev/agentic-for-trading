@@ -82,9 +82,6 @@
 [submodule "content-items"]
 	path = content-items
 	url = git@github.com:Cynomi/content-items.git
-[submodule "minimatch"]
-	path = minimatch
-	url = https://github.com/Cynomi/minimatch
 [submodule "user-management"]
 	path = user-management
 	url = git@github.com:Cynomi/user-management.git
