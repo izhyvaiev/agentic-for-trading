@@ -74,7 +74,13 @@
     "atlassian_jira_get_worklog": "deny",
     "atlassian_jira_update_proforma_form_answers": "deny",
     "atlassian_jira_update_sprint": "deny",
-    "bash": "ask",
+    "bash": {
+      "*": "ask",
+      "git *": "allow",
+      "npm *": "allow",
+      "grep *": "allow",
+      "ckb *": "allow"
+    },
     "ckb_*": "ask",
     "ckb_analyzeImpact": "allow",
     "ckb_batchGet": "allow",
