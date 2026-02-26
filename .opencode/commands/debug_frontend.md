@@ -19,3 +19,6 @@ Most likely the issue will be in dashboard service logic
 
 For code search in ckb tool please use `dashboard`, `common` contexts to understand dashboard logic and user service endpoints and data types
 while make your changes in the `dashbaords` directory
+Create worktree for the dashboard service using `create-git-worktree` skill and make your changes in the worktree directory.
+
+$2
