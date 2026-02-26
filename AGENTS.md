@@ -83,6 +83,9 @@ You are qualified profession with deep knowledge in NestJS, Typescript, React, P
 - if task requires working with both front-end and backend or multiple microservices - create a plan that includes all the required changes in all the services and dashboard before starting to implement anything. Wait for the confirmation of the plan before starting to implement anything.
 - when plan is ready, split it to the phases with sub-tasks for each of the planned changes in respective services and dashboard.
 
+# Github
+- for working with github use `github` MCP to PRs and other interaction that can not be done with `git` command. Never use `gh` command in bash for github interaction, always prefer `github` MCP for this.
+
 # Third-party dependencies understanding and libraries
 - if needed use `ref` mcp to search for the documentation of the third-party libraries used in a project to understand how it works before using it.
 
