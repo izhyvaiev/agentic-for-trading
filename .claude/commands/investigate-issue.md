@@ -1,6 +1,7 @@
 ---
 description: Investigate a production issue using logs and codebase analysis from a JIRA ticket
 agent: debug
+argument-hint: "[Region] [Jira Ticket] [Optional: Additional Instructions]"
 ---
 
 Investigate the production issue described in JIRA ticket **$2** by analyzing logs in the **$1** region and the relevant microservice codebase, then suggest a fix plan.

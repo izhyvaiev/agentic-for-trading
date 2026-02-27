@@ -1,6 +1,7 @@
 ---
 description: Orchestrate the ticket chain implementation process for Jira Issue
 agent: orchestrator
+argument-hint: "[Jira Ticket] [Service(s)] [PR Reviewer] [Optional: Additional Instructions]"
 ---
 
 Orchestrate the ticket chain implementation process for the Jira issue $1.
