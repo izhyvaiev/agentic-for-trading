@@ -54,10 +54,19 @@ append to ~/.zshrc, replacing [PATH TO BINARY FROM "which claude"] with the outp
 
 ```
 claude() {
-  if [ -f .env ]; then
-    export $(cat .env | grep -v '^#' | xargs)
+  emulate -L zsh
+  local bin="[PATH TO BINARY FROM 'which claude']"
+
+  if [[ -f .env ]]; then
+    (
+      set -a
+      source .env 2>/dev/null || true
+      set +a
+      command "$bin" "$@"
+    )
+  else
+    command "$bin" "$@"
   fi
-  command [PATH TO BINARY FROM "which claude"] "$@"
 }
 ```
 
@@ -86,10 +95,19 @@ append to ~/.zshrc, replacing [PATH TO BINARY FROM "which opencode"] with the ou
 
 ```
 opencode() {
-  if [ -f .env ]; then
-    export $(cat .env | grep -v '^#' | xargs)
+  emulate -L zsh
+  local bin="[PATH TO BINARY FROM 'which opencode']"
+
+  if [[ -f .env ]]; then
+    (
+      set -a
+      source .env 2>/dev/null || true
+      set +a
+      command "$bin" "$@"
+    )
+  else
+    command "$bin" "$@"
   fi
-  command [PATH TO BINARY FROM "which opencode"] "$@"
 }
 ```
 
