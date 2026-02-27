@@ -85,3 +85,6 @@
 [submodule "user-management"]
 	path = user-management
 	url = git@github.com:Cynomi/user-management.git
+[submodule "cynomi-docker"]
+	path = cynomi-docker
+	url = git@github.com:Cynomi/cynomi-docker.git
