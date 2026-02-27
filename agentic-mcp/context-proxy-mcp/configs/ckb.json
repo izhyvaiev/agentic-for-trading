@@ -29,7 +29,6 @@
     "nestjs-kafka",
     "nestjs-apm",
     "content-items",
-    "minimatch",
     "users"
   ],
   "port": 8777,

@@ -1,5 +1,5 @@
 To init submodules run
- 
+
 ```bash
 git submodule update --init --recursive
 aws sso login
@@ -132,10 +132,19 @@ Create `opencode-env` file in the same directory your `which opencode` binary is
 
 ```
 #!/bin/zsh
-if [ -f .env ]; then
-  export $(cat .env | grep -v '^#' | grep -v '^\s*$' | xargs)
+emulate -L zsh
+local bin="[PATH TO BINARY FROM 'which opencode']"
+
+if [[ -f .env ]]; then
+(
+  set -a
+  source .env 2>/dev/null || true
+  set +a
+  command "$bin" "$@"
+)
+else
+  command "$bin" "$@"
 fi
-exec [PATH TO BINARY FROM "which opencode"] "$@"
 ```
 
 run `chmod +x opencode-env`
