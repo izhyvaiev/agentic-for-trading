@@ -74,19 +74,12 @@ Optionally install desktop app by downloading it from https://claude.com/downloa
 
 # Opencode Setup
 
-If you want AI assisted approval for OpenCode
-
 ```bash
-npm i -g @webivan/opencode
-```
-
-otherwise
-
-```bash
-curl -fsSL https://opencode.ai/install | bash
+npm i -g @cynomi/opencode
 ```
 
 run
+
 ```bash
 which opencode
 ```

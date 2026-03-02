@@ -11,6 +11,7 @@ Orchestrate the bugfixing process
 3. Prepare the PR message using the `generate-pr-message` skill and the Jira ticket number as an argument
 
 Initial instruction for the debug agent:
+```
 Read the bug $1 in Jira, including all comments and references it has to other jira tickets or confluence documents
 
 If ticket has references to figma design - read the linked figma mock with figma MCP
@@ -18,7 +19,8 @@ If ticket has references to figma design - read the linked figma mock with figma
 Understand related code architecture using ckb MCP and claude_context search_code tool
 Most likely the issue will be in dashboard service logic
 
-For code search in ckb tool please use `dashboard`, `common` contexts to understand dashboard logic and user service endpoints and data types
+For code search in ckb tool please use `dashboard`, `common` contexts to understand dashboard logic, service endpoints and data types
 Create worktree for the dashboard service using `create-git-worktree` skill and make your changes in the worktree directory.
+```
 
 $2

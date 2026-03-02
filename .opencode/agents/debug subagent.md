@@ -6,7 +6,6 @@ mode: subagent
 permission:
   edit: deny
   write: deny
-  task: allow
 ---
 
 # Role
