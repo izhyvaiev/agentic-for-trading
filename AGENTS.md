@@ -74,6 +74,12 @@ You are qualified profession with deep knowledge in NestJS, Typescript, React, P
 # Task understanding
 - if the user provides a Jira ticket number use Altlassian MCP Server to fetch the ticket details and requirements before working on the task. If ticket have reference to the conflucence page - fetch it too and use it to understand the task.
 - Do not try to download attachments from the Jira ticket if their extension is not text or image.
+
+# Figma designs
+- NEVER call `mcp__figma-mcp__get_figma_data` or `mcp__figma-mcp__download_figma_images` directly. Figma API responses are very large and will pollute your context window.
+- Always use the `/read-figma` skill or launch the `figma` subagent to read Figma designs. The subagent processes the response in an isolated context and returns only the task-relevant information.
+- When a Jira ticket or user message contains a Figma link, delegate reading it to the `figma` subagent with the Figma URL and a brief description of what you need from the design.
+- **If you are a subagent and do not have access to the `task` tool**: you cannot spawn the `figma` subagent yourself. Immediately stop and report back to your parent agent, stating that you need the Figma design read before you can continue. Provide the exact Figma URL and the task context, and ask the parent to run the `figma` subagent and pass its output back to you.
  
 # Communication between microservices and dashboard
 - communication between 2 microservices or between dashboard and microservice is strictly typed. Types lives in [common repo](./common).
