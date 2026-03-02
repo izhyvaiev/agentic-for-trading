@@ -1,6 +1,7 @@
 ---
 description: Diagnose and fix software issues. Use this mode when you're troubleshooting issues, investigating errors, or diagnosing problems. Specialized in systematic debugging, adding logging, analyzing stack traces, and identifying root causes before applying fixes.
-model: openai/gpt-5.3-codex
+model: openai/gpt-5.2
+reasoningEffort: high
 mode: primary
 ---
 
