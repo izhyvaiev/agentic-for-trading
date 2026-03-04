@@ -13,7 +13,6 @@ Orchestrate the ticket chain implementation process for the Jira issue $1.
    - Prepare the PR message using the `generate-pr-message` skill and the Jira ticket number as an argument
    - Commit you changes with PR message as commit message and push the branch to the remote repository
    - Create a PR for the branch, target PR to the branch from which current branch was checked out, use generated PR message as PR message and request review from $3
-   - After PR is created - run `ckb index` trough `bash` to ensure that the codebase is indexed with the latest changes and all the contexts are up to date for the next ticket implementation in the chain
 
 Initial instruction for the architecture agent:
 ```
@@ -29,12 +28,10 @@ After you receive the recommendations from the subagents, make yourself the comp
 
 If ticket has references to figma design - read the linked figma mock with figma MCP
 
-Heavily rely on the the ckb MCP to plan the changes, and see any possible effects of planned changed. Rely onclaude_context search_code tool to search the code. Ask your subagents to do the same.
+Heavily rely on the the CodeGraphContext MCP to plan the changes, and see any possible effects of planned changed. Rely onclaude_context search_code tool to search the code. Ask your subagents to do the same.
 If issue requires introducing, replacing or upgrading version of the 3rd party library - use `ref` MCP to check the library documenation, check the differences between versions and understand what are the breaking changes and how they will affect the codebase. Also check if there are any known vulnerabilities in the versions of the library that you plan to use. Inform your subagents to do the same if they need to work with 3rd party libraries in their subtasks or provide your findings to them if you find it more context efficient.
 
 Most likely the issue will be in $2 service(s) logic
-
-For code search in ckb tool please use $2 contexts to understand the logic
 ```
 
 Initial instruction for the code agent is below, but please also add any relevant context and information you received from the architect agent that can be useful for the implementation of the ticket.
@@ -43,13 +40,11 @@ Read the bug $1 in Jira, including all comments and references it has to conflue
 
 If ticket has references to figma design - read the linked figma mock with figma MCP
 
-Heavily rely on the the ckb MCP to plan the changes, and see any possible effects of planned changed. Rely onclaude_context search_code tool to search the code. Ask your subagents to do the same.
+Heavily rely on the the CodeGraphContext MCP to plan the changes, and see any possible effects of planned changed. Rely onclaude_context search_code tool to search the code. Ask your subagents to do the same.
 If issue requires introducing, replacing or upgrading version of the 3rd party library - use `ref` MCP to check the library documenation, check the differences between versions and understand what are the breaking changes and how they will affect the codebase.
 
-Understand related code architecture using ckb MCP and claude_context search_code tool
+Understand related code architecture using CodeGraphContext MCP and claude_context search_code tool
 Most likely the issue will be in $2 service(s) logic
-
-For code search in ckb tool please use $2 contexts to understand the logic
 ```
 
 $4

@@ -1,0 +1,52 @@
+# ~/cgc-neo4j/docker-compose.yml
+version: "3.8"
+
+services:
+  neo4j:
+    image: neo4j:5.26-community
+    container_name: cgc-neo4j
+    restart: unless-stopped
+    ports:
+      - "7474:7474"   # Browser UI
+      - "7687:7687"   # Bolt protocol (CGC connects here)
+    volumes:
+      - cgc-neo4j-data:/data
+      - cgc-neo4j-logs:/logs
+      - cgc-neo4j-import:/var/lib/neo4j/import
+      - cgc-neo4j-plugins:/plugins
+    environment:
+      # No auth — fine for local-only use since ports are not exposed externally
+      - NEO4J_AUTH=none
+
+      # Memory — tune to your Docker Desktop RAM budget
+      # Rule of thumb: heap = 25% of Docker memory, pagecache = 50%
+      - NEO4J_server_memory_heap_initial__size=1.5G
+      - NEO4J_server_memory_heap_max__size=3G
+      - NEO4J_server_memory_pagecache_size=3G
+
+      # Allow larger transaction batches (important for bulk CGC indexing)
+      - NEO4J_db_transaction_timeout=300s
+
+      # Enable APOC (useful for advanced Cypher, optional but recommended)
+      - NEO4J_PLUGINS=["apoc"]
+      - NEO4J_apoc_export_file_enabled=true
+      - NEO4J_apoc_import_file_enabled=true
+      - NEO4J_apoc_import_file_use__neo4j__config=true
+      - NEO4J_dbms_security_procedures_unrestricted=apoc.*
+
+# ──────────────────────────────────────────────────────────────────────────────
+# If you later want to add a password (e.g. before exposing to a LAN):
+# Replace `- NEO4J_AUTH=none` with:
+#   - NEO4J_AUTH=neo4j/your_password
+# And update ~/.codegraphcontext/.env accordingly (see Step 6).
+# ──────────────────────────────────────────────────────────────────────────────
+
+volumes:
+  cgc-neo4j-data:
+    name: cgc-neo4j-data
+  cgc-neo4j-logs:
+    name: cgc-neo4j-logs
+  cgc-neo4j-import:
+    name: cgc-neo4j-import
+  cgc-neo4j-plugins:
+    name: cgc-neo4j-plugins

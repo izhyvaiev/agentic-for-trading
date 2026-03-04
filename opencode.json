@@ -14,9 +14,14 @@
       "type": "remote",
       "url": "http://localhost:8787/mcp"
     },
-    "ckb": {
-      "type": "remote",
-      "url": "http://localhost:8777/mcp"
+    "CodeGraphContext": {
+      "type": "local",
+      "command": [
+        "uvx",
+        "codegraphcontext",
+        "mcp",
+        "start"
+      ]
     },
     "kibana": {
       "type": "remote",
@@ -81,6 +86,26 @@
       "grep *": "allow",
       "ckb *": "allow"
     },
+    "CodeGraphContext_*": "ask",
+    "CodeGraphContext_find_code": "allow",
+    "CodeGraphContext_analyze_code_relationships": "allow",
+    "CodeGraphContext_execute_cypher_query": "allow",
+    "CodeGraphContext_find_dead_code": "allow",
+    "CodeGraphContext_calculate_cyclomatic_complexity": "allow",
+    "CodeGraphContext_find_most_complex_functions": "allow",
+    "CodeGraphContext_list_indexed_repositories": "allow",
+    "CodeGraphContext_visualize_graph_query": "allow",
+    "CodeGraphContext_load_bundle": "allow",
+    "CodeGraphContext_search_registry_bundles": "allow",
+    "CodeGraphContext_get_repository_stats": "allow",
+    "CodeGraphContext_add_code_to_graph": "deny",
+    "CodeGraphContext_check_job_status": "deny",
+    "CodeGraphContext_list_jobs": "deny",
+    "CodeGraphContext_watch_directory": "deny",
+    "CodeGraphContext_add_package_to_graph": "deny",
+    "CodeGraphContext_delete_repository": "deny",
+    "CodeGraphContext_list_watched_paths": "deny",
+    "CodeGraphContext_unwatch_directory": "deny",
     "ckb_*": "ask",
     "ckb_analyzeImpact": "allow",
     "ckb_batchGet": "allow",

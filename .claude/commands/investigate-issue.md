@@ -143,23 +143,17 @@ Query `error*` index filtered by `ServiceName.keyword` matching the affected ser
 
 Based on log findings, investigate the relevant microservice code:
 
-1. Use `ckb` MCP `set_context` to switch to the affected microservice directory name (e.g., `users`, `report-service`, `findings`)
-2. Use `ckb` MCP tools to understand the code:
-   - `explore` - get overview of the service structure
-   - `explainFile` / `explainSymbol` - understand specific files and functions
-   - `findReferences` - trace how affected code is used
-   - `getCallGraph` - understand the call chain for the affected endpoint
-   - `analyzeImpact` - assess what would be affected by a fix
-   - `traceUsage` - follow data flow through the service
-3. Use `search_code` (claude-context MCP) to search for:
+1. Use `CodeGraphContext` MCP tools to understand the code:
+2. Use `search_code` (claude-context MCP) to search for:
    - The endpoint handler code
    - Error handling logic
    - Related Kafka topic handlers (search for `KAFKA_TOPICS.<topic-name>`)
    - Shared types in `common` service
-4. Use `postgres` MCP if database-related:
+3. Use `postgres` MCP if database-related:
    - `set_context` to the service database
    - `get_object_details` for relevant tables
    - `explain_query` for slow queries if performance issue
+
 
 ### Codebase Analysis Deliverables
 - Identified root cause in specific file:line
