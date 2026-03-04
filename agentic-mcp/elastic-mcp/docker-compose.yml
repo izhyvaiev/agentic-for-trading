@@ -7,7 +7,8 @@ services:
     ports:
       - "8085:8080"
     environment:
-      - ES_URL=${ES_URL:-http://host.docker.internal:9200}
+      - ES_URL=${ES_URL:-https://host.docker.internal:9200}
       - ES_USERNAME=${ES_USERNAME:-elastic}
       - ES_PASSWORD=${ES_PASSWORD:-elastic}
+      - ES_SSL_SKIP_VERIFY=true
     command: http
