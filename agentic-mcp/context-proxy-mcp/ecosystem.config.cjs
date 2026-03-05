@@ -6,11 +6,6 @@ module.exports = {
       args: 'run start -- --config ./configs/postgres.json',
     },
     {
-      name: 'ckb',
-      script: 'npm',
-      args: 'run start -- --config ./configs/ckb.json',
-    },
-    {
       name: 'claude-context',
       script: 'npm',
       args: 'run start -- --config ./configs/claude-context.json',

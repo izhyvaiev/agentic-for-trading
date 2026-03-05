@@ -49,34 +49,6 @@
         "list_contexts"
       ]
     },
-    "ckb": {
-      "type": "http",
-      "url": "http://localhost:8777/mcp",
-      "alwaysAllow": [
-        "explore",
-        "understand",
-        "prepareChange",
-        "batchGet",
-        "batchSearch",
-        "searchSymbols",
-        "getSymbol",
-        "explainSymbol",
-        "explainFile",
-        "findReferences",
-        "getCallGraph",
-        "traceUsage",
-        "getArchitecture",
-        "getModuleOverview",
-        "listKeyConcepts",
-        "analyzeImpact",
-        "getHotspots",
-        "planRefactor",
-        "getStatus",
-        "set_context",
-        "show_current_context",
-        "list_contexts"
-      ]
-    },
     "elaticsearch": {
       "type": "http",
       "url": "http://localhost:8085/mcp",
@@ -86,6 +58,27 @@
         "get_shards",
         "esql",
         "search"
+      ]
+    },
+    "CodeGraphContext": {
+      "command": "uvx",
+      "args": [
+        "codegraphcontext",
+        "mcp",
+        "start"
+      ],
+      "alwaysAllow": [
+        "find_code",
+        "analyze_code_relationships",
+        "execute_cypher_query",
+        "find_dead_code",
+        "calculate_cyclomatic_complexity",
+        "find_most_complex_functions",
+        "list_indexed_repositories",
+        "visualize_graph_query",
+        "load_bundle",
+        "search_registry_bundles",
+        "get_repository_stats"
       ]
     },
     "figma-mcp": {

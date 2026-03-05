@@ -32,4 +32,4 @@ Table and bulk actions:
 
 # Code relations and analysis
 
-You can use `ckb` MCP with `dashboard` context to analyse the code
+You can use `CodeGraphContext` MCP to analyse the code

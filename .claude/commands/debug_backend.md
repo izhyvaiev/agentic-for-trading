@@ -16,10 +16,10 @@ Read the bug $1 in Jira, including all comments and references it has to other j
 
 If ticket has references to figma design - read the linked figma mock with figma MCP
 
-Understand related code architecture using ckb MCP and claude_context search_code tool
+Understand related code architecture using CodeGraphContext MCP and claude_context search_code tool
 Most likely the issue will be in $2 service(s) logic
 
-For code search in ckb tool please use `$2` context(s) to understand $2 logic, service endpoints and data types
+For code search in CodeGraphContext MCP to understand $2 logic, service endpoints and data types
 Create worktree for the $2 service(s) using `create-git-worktree` skill and make your changes in the worktree directory.
 ```
 

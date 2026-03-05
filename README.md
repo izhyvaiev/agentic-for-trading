@@ -24,7 +24,7 @@ fill the .env with you values
 
 Setup MCPs from README.md in the following order:
 - agentic-mcp/claude-context
-- agentic-mcp/code-knowledge-backend
+- agentic-mcp/code-graph-context
 - agentic-mcp/elastic-mcp
 - agentic-mcp/context-proxy-mcp
 
