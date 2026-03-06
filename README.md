@@ -33,7 +33,7 @@ Install https://usegitai.com to have AI coded lines marked at git
 Install AI assisted approval tool, to not manually approve all commands
 
 ```bash
-npm install -g @abdo-el-mobayad/claude-code-fast-permission-hook
+npm install -g @cynomi/claude-code-fast-permission-hook
 cf-approve install
 ```
 
