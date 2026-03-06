@@ -1,6 +1,6 @@
 ---
 description: Plan and design before implementation. Use this mode when you need to plan, design, or strategize before implementation. Perfect for breaking down complex problems, creating technical specifications, designing system architecture, or brainstorming solutions before coding.
-model: openai/gpt-5.2
+model: openai/gpt-5.4
 reasoningEffort: high
 mode: primary
 ---
