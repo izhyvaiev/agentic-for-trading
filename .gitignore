@@ -7,7 +7,7 @@ index.scip
 */*/node_modules
 */*/dist
 *.CYN-*
+*.WT-*
 .codenomad/*
 .entire/logs/*
-agentic-mcp/semantic-search/*
 node_modules/*
