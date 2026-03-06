@@ -1,7 +1,7 @@
 ---
 name: figma
 description: Read Figma designs and return compact, task-relevant UI specifications. Use this agent when you need to understand a Figma design for implementation or bug fixing. Keeps large Figma API responses out of the main context by processing them in isolation.
-model: openai/gpt-5.2
+model: openai/gpt-5.4
 mode: subagent
 permission:
   edit: deny

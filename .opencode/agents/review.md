@@ -1,6 +1,6 @@
 ---
 description: Review code changes locally. Use this mode when you need to review code changes. Ideal for reviewing uncommitted work before committing, comparing your branch against main/develop, or analyzing changes before merging.
-model: openai/gpt-5.2
+model: openai/gpt-5.4
 mode: all
 permission:
   edit: deny

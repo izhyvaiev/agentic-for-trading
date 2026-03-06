@@ -1,6 +1,6 @@
 ---
 description: Coordinate tasks across multiple modes. Use this mode for complex, multi-step projects that require coordination across different specialties. Ideal when you need to break down large tasks into subtasks, manage workflows, or coordinate work that spans multiple domains or expertise areas.
-model: openai/gpt-5.2
+model: openai/gpt-5.4
 mode: primary
 ---
 
