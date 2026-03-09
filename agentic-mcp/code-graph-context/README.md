@@ -3,13 +3,13 @@
 to install neo4j run
 
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
 Initialize graph context by running in the project root:
 
 ```bash
-./scripts/init-ckb.sh
+./scripts/init-cgc.sh
 ```
 
 To enable watching for the code changes in this directory run
