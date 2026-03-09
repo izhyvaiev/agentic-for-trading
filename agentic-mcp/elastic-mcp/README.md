@@ -3,7 +3,7 @@
 to install run
 
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
 ## Depracated for elastic v9+
