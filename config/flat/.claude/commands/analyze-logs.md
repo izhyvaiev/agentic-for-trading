@@ -9,7 +9,7 @@ Perform a comprehensive production log analysis for the **$1** region over the l
 ## Prerequisites
 
 1. Read the Elasticsearch field structure documentation:
-   - `agentic-mcp/logs-elastic-structure.md` - contains all index patterns, field names, field types, and `.keyword` suffix requirements
+   - `.ai-docs/logs-elastic-structure.md` - contains all index patterns, field names, field types, and `.keyword` suffix requirements
 2. Set the correct Kibana context using `kibana` MCP `set_context` tool:
    - If region is `us` or `US` -> set context to `US_LOGS`
    - If region is `eu` or `EU` -> set context to `EU_LOGS`

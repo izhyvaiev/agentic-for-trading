@@ -1,5 +1,7 @@
 #!/bin/bash
 
+mkdir ~/.codegraphcontext
+
 cat > ~/.codegraphcontext/.env << 'EOF'
 # CodeGraphContext Configuration
 

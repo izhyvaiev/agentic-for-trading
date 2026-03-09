@@ -1,6 +1,7 @@
 ---
 description: Investigate a production issue using logs and codebase analysis from a JIRA ticket
 agent: debug
+argument-hint: "[Region] [Jira Ticket] [Optional: Additional Instructions]"
 ---
 
 Investigate the production issue described in JIRA ticket **$2** by analyzing logs in the **$1** region and the relevant microservice codebase, then suggest a fix plan.
@@ -21,7 +22,7 @@ Investigate the production issue described in JIRA ticket **$2** by analyzing lo
 ## Phase 2: Log Analysis
 
 ### Setup
-1. Read `agentic-mcp/logs-elastic-structure.md` for field reference
+1. Read `.ai-docs/logs-elastic-structure.md` for field reference
 2. Set Kibana context using `kibana` MCP `set_context`:
    - `us`/`US` -> `US_LOGS`
    - `eu`/`EU` -> `EU_LOGS`
@@ -152,6 +153,7 @@ Based on log findings, investigate the relevant microservice code:
    - `set_context` to the service database
    - `get_object_details` for relevant tables
    - `explain_query` for slow queries if performance issue
+
 
 ### Codebase Analysis Deliverables
 - Identified root cause in specific file:line
