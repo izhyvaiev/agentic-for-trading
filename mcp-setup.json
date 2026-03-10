@@ -1,0 +1,98 @@
+{
+  "prerequisites": {
+    "tools": ["npm", "uv", "docker"],
+    "syncAgentic": true
+  },
+  "setupOrder": [
+    "claude-context",
+    "code-graph-context",
+    "elastic-mcp",
+    "context-proxy-mcp"
+  ],
+  "mcps": {
+    "claude-context": {
+      "description": "Claude Context for Semantic Search (Milvus)",
+      "directory": "agentic-mcp/claude-context",
+      "setup": {
+        "steps": [
+          {
+            "type": "shell",
+            "command": "./install-milvus.sh start",
+            "description": "Install and start Milvus database"
+          }
+        ]
+      }
+    },
+    "code-graph-context": {
+      "description": "Code Graph Context (Neo4j + CGC)",
+      "directory": "agentic-mcp/code-graph-context",
+      "setup": {
+        "steps": [
+          {
+            "type": "docker compose",
+            "description": "Start Neo4j database"
+          },
+          {
+            "type": "shell",
+            "command": "./scripts/init-cgc.sh",
+            "cwd": ".",
+            "description": "Initialize CGC graph indexing for all submodules"
+          }
+        ]
+      },
+      "start": {
+        "steps": [
+          {
+            "type": "pm2",
+            "ecosystem": "agentic-mcp/code-graph-context/ecosystem.config.cjs",
+            "cwd": "agentic-mcp/code-graph-context",
+            "description": "Start CGC file watchers"
+          }
+        ]
+      }
+    },
+    "elastic-mcp": {
+      "description": "Elasticsearch MCP Server",
+      "directory": "agentic-mcp/elastic-mcp",
+      "setup": {
+        "steps": [
+          {
+            "type": "docker compose",
+            "description": "Start Elasticsearch MCP container"
+          }
+        ]
+      }
+    },
+    "context-proxy-mcp": {
+      "description": "Context Proxy MCP (Streamable HTTP proxy)",
+      "directory": "agentic-mcp/context-proxy-mcp",
+      "setup": {
+        "steps": [
+          {
+            "type": "npm-install",
+            "description": "Install dependencies"
+          },
+          {
+            "type": "npm-build",
+            "description": "Build TypeScript"
+          },
+          {
+            "type": "npm-global",
+            "package": "pm2",
+            "description": "Install pm2 globally"
+          }
+        ]
+      },
+      "start": {
+        "steps": [
+          {
+            "type": "pm2",
+            "ecosystem": "agentic-mcp/context-proxy-mcp/ecosystem.config.cjs",
+            "cwd": "agentic-mcp/context-proxy-mcp",
+            "description": "Start proxy MCP processes"
+          }
+        ]
+      }
+    }
+  }
+}
