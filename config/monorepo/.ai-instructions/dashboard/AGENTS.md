@@ -19,8 +19,8 @@ Styled Components is legacy and deprecated approach, prefer using material UI co
 
 React query is current preferred way to fetch data from the backend, any other ways is legacy and deprecated and should not be used in new code.
 
-Reusable components should be added to the lives and should be added `dashboard/src/components` dir.
-Pages lives and should be added to the `dashboard/src/pages` dir.
+Reusable components should be added to the lives and should be added `services/dashboard/src/components` dir.
+Pages lives and should be added to the `services/dashboard/src/pages` dir.
 
 Table and bulk actions:
 
