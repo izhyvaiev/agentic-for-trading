@@ -1,6 +1,7 @@
 ---
 description: Create PR's from \$1 branch to main branch for all submodules if PR's don't exist
 agent: orchestrator
+argument-hint: "[Branch] [PR Reviewer]"
 ---
 
 Please go find list of the submodules in the current repository.

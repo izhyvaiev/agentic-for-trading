@@ -1,6 +1,7 @@
 ---
 description: General log analysis for proactive customer support and system monitoring
 agent: debug
+argument-hint: "[Region] [Days]"
 ---
 
 Perform a comprehensive production log analysis for the **$1** region over the last **$2** days.

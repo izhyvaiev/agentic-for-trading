@@ -1,6 +1,7 @@
 ---
 description: Orchestrate backend bugfixing for Jira Issue
 agent: orchestrator
+argument-hint: "[Jira Ticket] [service,service2,service3] [Optional: Additional Instructions]"
 ---
 
 Orchestrate the bugfixing process

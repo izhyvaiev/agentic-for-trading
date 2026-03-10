@@ -1,6 +1,7 @@
 ---
 description: Orchestrate backend bugfixing for Jira Issue
 agent: orchestrator
+argument-hint: "[Jira Ticket] [service,service2,service3] [Optional: Additional Instructions]"
 ---
 
 Orchestrate the bugfixing process
@@ -19,7 +20,7 @@ Understand related code architecture using CodeGraphContext MCP and claude_conte
 Most likely the issue will be in $2 service(s) logic
 
 For code search in CodeGraphContext MCP to understand $2 logic, service endpoints and data types
-Create worktree for the $2 service(s) using `create-git-worktree` skill and make your changes in the worktree directory.
+Create worktree for the $2 service(s) (located under `services/$2`) using `create-git-worktree` skill and make your changes in the worktree directory.
 ```
 
 $3

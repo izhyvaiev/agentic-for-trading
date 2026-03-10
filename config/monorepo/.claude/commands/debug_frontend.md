@@ -20,7 +20,7 @@ Understand related code architecture using CodeGraphContext MCP and claude_conte
 Most likely the issue will be in dashboard service logic
 
 Use CodeGraphContext MCP to understand dashboard logic, service endpoints and data types
-Create worktree for the dashboard service using `create-git-worktree` skill and make your changes in the worktree directory.
+Create worktree for the dashboard service (`services/dashboard`) using `create-git-worktree` skill and make your changes in the worktree directory.
 ```
 
 $2

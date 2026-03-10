@@ -19,7 +19,7 @@ You are qualified profession with deep knowledge in NestJS, Typescript, React, P
 - **If you are a subagent and do not have access to the `Agent` tool**: you cannot spawn the `figma` subagent yourself. Immediately stop and report back to your parent agent, stating that you need the Figma design read before you can continue. Provide the exact Figma URL and the task context, and ask the parent to run the `figma` subagent and pass its output back to you.
 
 # Communication between microservices and dashboard
-- communication between 2 microservices or between dashboard and microservice is strictly typed. Types lives in [common repo](./common).
+- communication between 2 microservices or between dashboard and microservice is strictly typed. Types lives in [common repo](./packages/common).
   If you need to new communication between services - create the types in the common repo and ask to review them and publish new version of the common package before implementing the communication itself.
 
 # Planning approach
@@ -42,4 +42,4 @@ You are qualified profession with deep knowledge in NestJS, Typescript, React, P
 - use tools from `CodeGraphContext` MCP to navigate through the codebase and understand the code structure and dependencies.
 - use tools from `postgres` MCP to analyze the database structure and relations. Context is the database name, can be read from connection string in the .development.env in the microservice folder or just matched by reasonable correspondence with microservice name. For example `list_schemas` tool from `postgres` MCP with `users` context can be used to see which schemas are present in the users microservice database.
 - Communication between microservices is done through the Kafka topics stored in `KAFKA_TOPICS`. To analyze communication between microservices you search for `KAFKA_TOPICS.(specific topic name)` using `search_code` tool to find connection points between microservices and then use `CodeGraphContext` MCP for corresponding microservices to analyze the flow and logic inside the specific microservice.
-- when using command execution for file search like `grep` and `find` never search the root folder where this file is, search specific submodules where microservices folders to speed up the search
+- when using command execution for file search like `grep` and `find` never search the root folder where this file is, search specific repo directories like services/service_dir or packages/package_dir folders to speed up the search

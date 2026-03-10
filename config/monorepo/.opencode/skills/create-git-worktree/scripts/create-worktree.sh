@@ -6,7 +6,7 @@ if [[ $# -ne 2 ]]; then
   exit 1
 fi
 
-submodule_rel="$1"
+repo_rel="$1"
 jira="$2"
 
 if ! [[ "$jira" =~ ^[A-Z]+-[0-9]+$ ]]; then
@@ -19,8 +19,8 @@ repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || {
   exit 1
 }
 
-submodule_path="$repo_root/$submodule_rel"
-worktree_path="$repo_root/${submodule_rel}.${jira}"
+repo_path="$repo_root/$repo_rel"
+worktree_path="$repo_root/${repo_rel}.${jira}"
 
 if [[ -d "$worktree_path" ]]; then
   if ! git -C "$worktree_path" rev-parse --git-dir >/dev/null 2>&1; then
@@ -36,15 +36,15 @@ if [[ -d "$worktree_path" ]]; then
   exit 1
 fi
 
-if [[ ! -d "$submodule_path" ]]; then
-  echo "Directory not found: $submodule_path" >&2
+if [[ ! -d "$repo_path" ]]; then
+  echo "Repo directory not found: $repo_path" >&2
   exit 1
 fi
 
-cd "$submodule_path"
+cd "$repo_path"
 
 if ! git rev-parse --git-dir >/dev/null 2>&1; then
-  echo "Directory is not a git repository: $submodule_path" >&2
+  echo "Repo directory is not a git repository: $repo_path" >&2
   exit 1
 fi
 
@@ -70,8 +70,8 @@ fi
 if git show-ref --verify --quiet "refs/heads/$jira"; then
   git worktree add "$worktree_path" "$jira"
   (cd "$worktree_path" && npm i)
-  if [[ -f "$submodule_path/.env" ]]; then
-    cp "$submodule_path/.env" "$worktree_path/.env"
+  if [[ -f "$repo_path/.env" ]]; then
+    cp "$repo_path/.env" "$worktree_path/.env"
   fi
   echo "Branch $jira already exists; created worktree at $worktree_path."
   exit 0
@@ -79,7 +79,7 @@ fi
 
 git worktree add -b "$jira" "$worktree_path"
 (cd "$worktree_path" && npm i)
-if [[ -f "$submodule_path/.env" ]]; then
-  cp "$submodule_path/.env" "$worktree_path/.env"
+if [[ -f "$repo_path/.env" ]]; then
+  cp "$repo_path/.env" "$worktree_path/.env"
 fi
 echo "Created new branch $jira and worktree at $worktree_path."
