@@ -34,6 +34,11 @@
           },
           {
             "type": "shell",
+            "command": "sleep 20",
+            "description": "Wait for the neo4j to start"
+          },
+          {
+            "type": "shell",
             "command": "./scripts/init-cgc.sh",
             "cwd": ".",
             "description": "Initialize CGC graph indexing for all submodules"
