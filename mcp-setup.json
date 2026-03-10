@@ -49,7 +49,7 @@
         "steps": [
           {
             "type": "pm2",
-            "ecosystem": "agentic-mcp/code-graph-context/ecosystem.config.cjs",
+            "ecosystem": "ecosystem.config.cjs",
             "cwd": "agentic-mcp/code-graph-context",
             "description": "Start CGC file watchers"
           }
@@ -92,7 +92,7 @@
         "steps": [
           {
             "type": "pm2",
-            "ecosystem": "agentic-mcp/context-proxy-mcp/ecosystem.config.cjs",
+            "ecosystem": "ecosystem.config.cjs",
             "cwd": "agentic-mcp/context-proxy-mcp",
             "description": "Start proxy MCP processes"
           }
