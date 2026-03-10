@@ -124,7 +124,7 @@ const plugin: Plugin = async (ctx: PluginInput) => ({
 
     const result = await callCfApprove({
       session_id: req.sessionID,
-      cwd: ctx.worktree,
+      cwd: ctx.directory + ctx.worktree,
       hook_event_name: "PermissionRequest",
       tool_name: toolName,
       tool_input: buildToolInput(req.permission, req.patterns, req.metadata),
