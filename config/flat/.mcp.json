@@ -82,8 +82,8 @@
       ]
     },
     "figma-mcp": {
-      "type": "stdio",
-      "command": "./agentic-mcp/scripts/run-figma-mcp.sh",
+      "type": "http",
+      "url": "http://localhost:8797/mcp",
       "alwaysAllow": ["get_figma_data", "download_figma_images"]
     },
     "kibana": {

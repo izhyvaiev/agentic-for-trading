@@ -32,8 +32,8 @@
       "url": "http://localhost:8085/mcp"
     },
     "figma-mcp": {
-      "type": "local",
-      "command": ["./agentic-mcp/scripts/run-figma-mcp.sh"]
+      "type": "remote",
+      "url": "http://localhost:8797/mcp"
     },
     "ref": {
       "type": "remote",
