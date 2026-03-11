@@ -44,26 +44,6 @@
             "description": "Initialize CGC graph indexing for all submodules"
           }
         ]
-      },
-      "start": {
-        "steps": [
-          {
-            "type": "pm2",
-            "ecosystem": "ecosystem.config.cjs",
-            "cwd": "agentic-mcp/code-graph-context",
-            "description": "Start CGC file watchers"
-          }
-        ]
-      },
-      "stop": {
-        "steps": [
-          {
-            "type": "pm2",
-            "ecosystem": "ecosystem.config.cjs",
-            "cwd": "agentic-mcp/code-graph-context",
-            "description": "Stop CGC file watchers"
-          }
-        ]
       }
     },
     "elastic-mcp": {
