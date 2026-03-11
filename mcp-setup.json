@@ -54,6 +54,16 @@
             "description": "Start CGC file watchers"
           }
         ]
+      },
+      "stop": {
+        "steps": [
+          {
+            "type": "pm2",
+            "ecosystem": "ecosystem.config.cjs",
+            "cwd": "agentic-mcp/code-graph-context",
+            "description": "Stop CGC file watchers"
+          }
+        ]
       }
     },
     "elastic-mcp": {
@@ -95,6 +105,16 @@
             "ecosystem": "ecosystem.config.cjs",
             "cwd": "agentic-mcp/context-proxy-mcp",
             "description": "Start proxy MCP processes"
+          }
+        ]
+      },
+      "stop": {
+        "steps": [
+          {
+            "type": "pm2",
+            "ecosystem": "ecosystem.config.cjs",
+            "cwd": "agentic-mcp/context-proxy-mcp",
+            "description": "Stop proxy MCP processes"
           }
         ]
       }
