@@ -1,10 +1,7 @@
-To init submodules run
+Make sure you're logged into AWS SSO in the terminal:
 
 ```bash
-git submodule update --init --recursive
 aws sso login
-chmod +x ./scripts/checkout-pull-install.sh
-./scripts/checkout-pull-install.sh
 ```
 
 You'll need uv to use MCPs:
@@ -22,15 +19,27 @@ cp .env.example .env
 
 fill the .env with you values
 
-Setup MCPs from README.md in the following order:
-- agentic-mcp/claude-context
-- agentic-mcp/code-graph-context
-- agentic-mcp/elastic-mcp
-- agentic-mcp/context-proxy-mcp
+Pull the latest changes from tooling repo main branch.
 
-Install https://usegitai.com to have AI coded lines marked at git
+Ensure you have cynomish build and initialized in tooling repo `cynomish` dir:
 
-Install AI assisted approval tool, to not manually approve all commands
+```bash
+npm i && npm link
+```
+
+init cynomish in the directory where you have all your projects (no need to run --force if you already have it init):
+```bash
+cynomish init && cynomish clone
+```
+
+init your agentic setup
+```bash
+cynomish sync-agentic
+cynomish setup-mcp
+cynomish start-mcp
+```
+
+Install AI-Assisted command approval
 
 ```bash
 npm install -g @cynomi/claude-code-fast-permission-hook
@@ -146,3 +155,8 @@ run `chmod +x opencode-env`
 - Press "Advanced Settings" button below "Browse Folders"
 - insert path to "opencode-env" to "Enter Path to Opencode" field and press "Add"
 - Close settings and open your agentic-development folder in CodeNomad
+
+Finally open Claude Code/Opencode/CodeNomad at the directory with all your projects and ask AI to index it for semantic search:
+```
+Please index project root directory with claude context
+```
