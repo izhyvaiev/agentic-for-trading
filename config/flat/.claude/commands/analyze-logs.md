@@ -1,0 +1,1 @@
+../../.opencode/commands/analyze-logs.md

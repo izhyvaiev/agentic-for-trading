@@ -20,5 +20,10 @@ module.exports = {
       script: 'npm',
       args: 'run start -- --config ./configs/atlassian.json',
     },
+    {
+      name: 'figma-mcp',
+      script: 'npm',
+      args: 'run start -- --config ./configs/figma.json',
+    },
   ],
 };

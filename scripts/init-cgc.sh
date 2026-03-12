@@ -1,5 +1,7 @@
 #!/bin/bash
 
+mkdir -p ~/.codegraphcontext
+
 cat > ~/.codegraphcontext/.env << 'EOF'
 # CodeGraphContext Configuration
 
@@ -57,88 +59,90 @@ MAX_FILE_SIZE_MB=10
 PARALLEL_WORKERS=4
 EOF
 
-# Script to initialize and index CGC for all submodule directories
-
-# Get the script's directory to use as base path
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BASE_DIR="$(dirname "$SCRIPT_DIR")"
+AGENTIC_DIR="$(dirname "$SCRIPT_DIR")"
+PROJECT_DIR="$(dirname "$AGENTIC_DIR")"
+CYNOMISH_CONFIG="$PROJECT_DIR/cynomish.json"
 
-# Get list of git submodules dynamically
-cd "$BASE_DIR" || exit 1
-
-# Check if we're in a git repository with submodules
-if ! git rev-parse --git-dir > /dev/null 2>&1; then
-    echo "❌ Error: Not in a git repository"
+if [ ! -f "$CYNOMISH_CONFIG" ]; then
+    echo "cynomish.json not found at $CYNOMISH_CONFIG. Run cynomish init first."
     exit 1
 fi
 
-# Get submodule paths from .gitmodules or git config
-directories=()
-while IFS= read -r line; do
-    # Extract the path from lines like "submodule.<name>.path <directory>"
-    if [[ $line =~ ^submodule\.[^.]+\.path[[:space:]]+(.+)$ ]]; then
-        directories+=("${BASH_REMATCH[1]}")
+if ! command -v jq &> /dev/null; then
+    echo "jq is required. Install with: brew install jq"
+    exit 1
+fi
+
+is_monorepo=$(jq -r '.monorepo' "$CYNOMISH_CONFIG")
+
+repo_names=()
+repo_paths=()
+repo_rel_paths=()
+
+while IFS=$'\t' read -r name type directory; do
+    if [ "$is_monorepo" = "true" ]; then
+        case "$type" in
+            service) rel_path="services/$directory" ;;
+            package) rel_path="packages/$directory" ;;
+            infra) rel_path="infra/$directory" ;;
+            *) rel_path="$directory" ;;
+        esac
+    else
+        rel_path="$directory"
     fi
-done < <(git config --file .gitmodules --get-regexp path 2>/dev/null || echo "")
 
-# Fallback: try git submodule status if .gitmodules parsing fails
-if [ ${#directories[@]} -eq 0 ]; then
-    while IFS= read -r line; do
-        # git submodule status output format: <status> <sha1> <path> <description>
-        path=$(echo "$line" | awk '{print $3}')
-        if [ -n "$path" ]; then
-            directories+=("$path")
-        fi
-    done < <(git submodule status 2>/dev/null || echo "")
-fi
+    repo_names+=("$name")
+    repo_paths+=("$PROJECT_DIR/$rel_path")
+    repo_rel_paths+=("$rel_path")
+done < <(jq -r '.repos | to_entries[] | [.key, .value.type, .value.directory] | @tsv' "$CYNOMISH_CONFIG")
 
-if [ ${#directories[@]} -eq 0 ]; then
-    echo "❌ Error: No submodules found"
+if [ ${#repo_names[@]} -eq 0 ]; then
+    echo "No repos found in cynomish.json"
     exit 1
 fi
 
-echo "Found ${#directories[@]} submodules:"
+echo "Found ${#repo_names[@]} repos in cynomish.json"
 
-# Counter for tracking processed directories
 processed=0
 skipped=0
 failed=0
-indexed_dirs=()
+indexed_names=()
+indexed_rel_paths=()
 
-echo "Starting CGC initialization and indexing for ${#directories[@]} submodules..."
-echo "Base directory: $BASE_DIR"
+echo "Starting CGC initialization and indexing..."
+echo "Project directory: $PROJECT_DIR"
+echo "Monorepo: $is_monorepo"
 echo "----------------------------------------"
 
-# List all discovered submodules
-for dir in "${directories[@]}"; do
-    echo "  - $dir"
+for name in "${repo_names[@]}"; do
+    echo "  - $name"
 done
 echo "----------------------------------------"
 
-# Loop through each directory
-for dir in "${directories[@]}"; do
-    dir_path="$BASE_DIR/$dir"
+for i in "${!repo_names[@]}"; do
+    name="${repo_names[$i]}"
+    dir_path="${repo_paths[$i]}"
+    rel_path="${repo_rel_paths[$i]}"
 
     echo ""
-    echo "[$((processed + skipped + failed + 1))/${#directories[@]}] Processing: $dir"
+    echo "[$((processed + skipped + failed + 1))/${#repo_names[@]}] Processing: $name"
 
-    # Check if directory exists
     if [ ! -d "$dir_path" ]; then
-        echo "  ⚠️  Directory does not exist, skipping..."
+        echo "  Directory does not exist, skipping..."
         ((skipped++))
         continue
     fi
 
-    echo "  📂 Path: $dir_path"
-    echo "  🔧 Running: cgc index ."
+    echo "  Path: $dir_path"
 
-    # Change to the directory and run commands
     if (uvx codegraphcontext index "$dir_path"); then
-        echo "  ✅ Successfully indexed"
-        indexed_dirs+=("$dir")
+        echo "  Successfully indexed"
+        indexed_names+=("$name")
+        indexed_rel_paths+=("$rel_path")
         ((processed++))
     else
-        echo "  ❌ Failed to initialize or index"
+        echo "  Failed to initialize or index"
         ((failed++))
     fi
 done
@@ -147,37 +151,36 @@ echo ""
 echo "----------------------------------------"
 echo "CGC initialization and indexing complete!"
 echo "Summary:"
-echo "  ✅ Processed successfully: $processed"
-echo "  ⚠️  Skipped: $skipped"
-echo "  ❌ Failed: $failed"
-echo "  📊 Total submodules: ${#directories[@]}"
+echo "  Processed successfully: $processed"
+echo "  Skipped: $skipped"
+echo "  Failed: $failed"
+echo "  Total repos: ${#repo_names[@]}"
 echo "----------------------------------------"
 
 uvx codegraphcontext list
 
-# Generate ecosystem.config.cjs with watchers for all indexed directories
-ECOSYSTEM_FILE="$BASE_DIR/agentic-mcp/code-graph-context/ecosystem.config.cjs"
+ECOSYSTEM_FILE="$AGENTIC_DIR/agentic-mcp/code-graph-context/ecosystem.config.cjs"
 echo ""
-echo "Generating ecosystem.config.cjs with ${#indexed_dirs[@]} watchers..."
+echo "Generating ecosystem.config.cjs with ${#indexed_names[@]} watchers..."
 
 {
     echo "module.exports = {"
     echo "  apps: ["
-    for i in "${!indexed_dirs[@]}"; do
-        dir="${indexed_dirs[$i]}"
+    for i in "${!indexed_names[@]}"; do
+        name="${indexed_names[$i]}"
+        rel_path="${indexed_rel_paths[$i]}"
         echo "    {"
-        echo "      name: '$dir cgc watcher',"
+        echo "      name: '$name cgc watcher',"
         echo "      script: 'uvx',"
-        echo "      args: 'codegraphcontext watch ../../$dir',"
+        echo "      args: 'codegraphcontext watch ../../../$rel_path',"
         echo "    },"
     done
     echo "  ],"
     echo "};"
 } > "$ECOSYSTEM_FILE"
 
-echo "  ✅ Written to: $ECOSYSTEM_FILE"
+echo "  Written to: $ECOSYSTEM_FILE"
 
-# Exit with error code if any directories failed
 if [ $failed -gt 0 ]; then
     exit 1
 fi

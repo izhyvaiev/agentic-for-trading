@@ -1,0 +1,1 @@
+../../../flat/.opencode/commands/investigate-issue.md

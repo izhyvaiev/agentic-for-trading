@@ -1,0 +1,1 @@
+../../../flat/.opencode/commands/analyze-logs.md

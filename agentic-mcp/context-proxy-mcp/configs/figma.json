@@ -1,0 +1,8 @@
+{
+  "command": "../scripts/run-figma-mcp.sh",
+  "contexts": ["default"],
+  "port": 8797,
+  "healthPort": 8798,
+  "logLevel": "info",
+  "toolCallTimeoutMs": 30000
+}
