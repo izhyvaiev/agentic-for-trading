@@ -79,8 +79,23 @@
     "atlassian_jira_get_worklog": "deny",
     "atlassian_jira_update_proforma_form_answers": "deny",
     "atlassian_jira_update_sprint": "deny",
+    "read": {
+      "*": "allow",
+      "*.env": "deny",
+      "*.env.*": "deny"
+    },
     "bash": {
       "*": "ask",
+      "cat *.env": "deny",
+      "cat *.env.*": "deny",
+      "head *.env": "deny",
+      "head *.env.*": "deny",
+      "tail *.env": "deny",
+      "tail *.env.*": "deny",
+      "less *.env": "deny",
+      "less *.env.*": "deny",
+      "more *.env": "deny",
+      "more *.env.*": "deny",
       "git *": "allow",
       "npm *": "allow",
       "grep *": "allow",
