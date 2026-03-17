@@ -9,6 +9,6 @@ set +a
 # $1 = database name
 DB_NAME="$1"
 
-exec uvx postgres-mcp \
+exec uvx --refresh  postgres-mcp \
   --access-mode=unrestricted \
   "${POSTGRES_DATABASE_URI}/${DB_NAME}"

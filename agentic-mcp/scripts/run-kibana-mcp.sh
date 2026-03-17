@@ -25,4 +25,4 @@ export KIBANA_USERNAME="${!KIBANA_USERNAME_VAR}"
 export KIBANA_PASSWORD="${!KIBANA_PASSWORD_VAR}"
 
 
-npx @tocharianou/mcp-server-kibana
+npx -y @tocharianou/mcp-server-kibana@latest

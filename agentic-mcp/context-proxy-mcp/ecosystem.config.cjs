@@ -25,5 +25,10 @@ module.exports = {
       script: 'npm',
       args: 'run start -- --config ./configs/figma.json',
     },
+    {
+      name: 'code-graph-context',
+      script: 'npm',
+      args: 'run start -- --config ./configs/code-graph-context.json',
+    },
   ],
 };

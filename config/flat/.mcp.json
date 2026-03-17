@@ -61,12 +61,8 @@
       ]
     },
     "CodeGraphContext": {
-      "command": "uvx",
-      "args": [
-        "codegraphcontext",
-        "mcp",
-        "start"
-      ],
+      "type": "http",
+      "url": "http://localhost:8777/mcp",
       "alwaysAllow": [
         "find_code",
         "analyze_code_relationships",

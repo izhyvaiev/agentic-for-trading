@@ -6,7 +6,7 @@ set -a
 source "$(dirname "$0")/../../.env"
 set +a
 
-exec uvx mcp-atlassian \
+exec uvx --refresh  mcp-atlassian \
     --jira-token "${ALTLASSIAN_API_TOKEN}" \
     --jira-username "${ALTLASSIAN_USERNAME}" \
     --jira-url https://cynomi.atlassian.net \

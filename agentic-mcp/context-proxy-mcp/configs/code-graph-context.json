@@ -1,0 +1,8 @@
+{
+  "command": "../scripts/run-code-graph-context.sh",
+  "contexts": ["default"],
+  "port": 8777,
+  "healthPort": 8778,
+  "logLevel": "info",
+  "toolCallTimeoutMs": 30000
+}

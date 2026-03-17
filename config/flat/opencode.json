@@ -15,13 +15,8 @@
       "url": "http://localhost:8787/mcp"
     },
     "CodeGraphContext": {
-      "type": "local",
-      "command": [
-        "uvx",
-        "codegraphcontext",
-        "mcp",
-        "start"
-      ]
+      "type": "remote",
+      "url": "http://localhost:8777/mcp"
     },
     "kibana": {
       "type": "remote",
