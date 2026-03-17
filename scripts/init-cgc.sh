@@ -20,13 +20,13 @@ CACHE_ENABLED=true
 # Cyclomatic complexity warning threshold
 COMPLEXITY_THRESHOLD=10
 
-DATABASE_TYPE=neo4j
+DATABASE_TYPE=falkordb
 
 # Enable debug logging (for development/troubleshooting)
 DEBUG_LOGS=false
 
 # Default database backend (neo4j|falkordb)
-DEFAULT_DATABASE=neo4j
+DEFAULT_DATABASE=falkordb
 
 # Application log level (DEBUG|INFO|WARNING|ERROR|CRITICAL|DISABLED)
 ENABLE_APP_LOGS=CRITICAL

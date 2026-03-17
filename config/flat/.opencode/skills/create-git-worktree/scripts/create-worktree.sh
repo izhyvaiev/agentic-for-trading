@@ -14,13 +14,57 @@ if ! [[ "$jira" =~ ^[A-Z]+-[0-9]+$ ]]; then
   exit 1
 fi
 
-repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || {
-  echo "Not inside a git repository." >&2
-  exit 1
+project_root=$(pwd -P)
+CYNOMISH_CONFIG="$project_root/cynomish.json"
+
+resolve_repo_path() {
+  local input_path="$1"
+  local is_monorepo
+  local repo_type
+  local repo_directory
+
+  if [[ ! -f "$CYNOMISH_CONFIG" ]] || ! command -v jq >/dev/null 2>&1; then
+    printf '%s\n' "$input_path"
+    return
+  fi
+
+  is_monorepo=$(jq -r '.monorepo // false' "$CYNOMISH_CONFIG")
+
+  if [[ "$is_monorepo" != "true" ]]; then
+    printf '%s\n' "$input_path"
+    return
+  fi
+
+  if jq -e --arg key "$input_path" '.repos[$key]' "$CYNOMISH_CONFIG" >/dev/null 2>&1; then
+    repo_type=$(jq -r --arg key "$input_path" '.repos[$key].type' "$CYNOMISH_CONFIG")
+    repo_directory=$(jq -r --arg key "$input_path" '.repos[$key].directory' "$CYNOMISH_CONFIG")
+  else
+    while IFS=$'\t' read -r name type directory; do
+      if [[ "$directory" == "$input_path" ]]; then
+        repo_type="$type"
+        repo_directory="$directory"
+        break
+      fi
+    done < <(jq -r '.repos | to_entries[] | [.key, .value.type, .value.directory] | @tsv' "$CYNOMISH_CONFIG")
+  fi
+
+  if [[ -z "${repo_directory:-}" ]]; then
+    printf '%s\n' "$input_path"
+    return
+  fi
+
+  case "$repo_type" in
+    service) printf 'services/%s\n' "$repo_directory" ;;
+    package) printf 'packages/%s\n' "$repo_directory" ;;
+    infra) printf 'infra/%s\n' "$repo_directory" ;;
+    *) printf '%s\n' "$repo_directory" ;;
+  esac
 }
 
-submodule_path="$repo_root/$submodule_rel"
-worktree_path="$repo_root/${submodule_rel}.${jira}"
+submodule_rel=$(resolve_repo_path "$submodule_rel")
+
+submodule_path="$project_root/$submodule_rel"
+worktree_path="$project_root/${submodule_rel}.${jira}"
 
 if [[ -d "$worktree_path" ]]; then
   if ! git -C "$worktree_path" rev-parse --git-dir >/dev/null 2>&1; then
