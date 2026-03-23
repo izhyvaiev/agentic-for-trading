@@ -18,6 +18,8 @@
       "type": "local",
       "command": [
         "uvx",
+        "--with",
+        "'tree-sitter-language-pack>=0.6.0,<1.0.0'",
         "codegraphcontext",
         "mcp",
         "start"
