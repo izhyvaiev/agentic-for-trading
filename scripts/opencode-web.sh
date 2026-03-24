@@ -6,7 +6,15 @@ RELAY_SCRIPT="${SCRIPT_DIR}/opencode-web-relay.sh"
 
 SANDBOX_VERSION="${OPENCODE_SANDBOX_VERSION:-2}"
 SANDBOX_NAME="${OPENCODE_SANDBOX_NAME:-cynomi-opencode-v${SANDBOX_VERSION}}"
-PORT="8490"
+
+pick_random_port() {
+  python3 -c "import socket; s=socket.socket(); s.bind(('127.0.0.1', 0)); print(s.getsockname()[1]); s.close()"
+}
+
+PORT="${OPENCODE_WEB_PORT:-}"
+if [ -z "${PORT}" ]; then
+  PORT="$(pick_random_port)"
+fi
 URL="http://127.0.0.1:${PORT}"
 
 wait_for_sandbox() {
