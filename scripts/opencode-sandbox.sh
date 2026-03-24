@@ -5,11 +5,13 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 AGENTIC_DIR="$(dirname "${SCRIPT_DIR}")"
 WORKSPACE_ROOT="$(dirname "${AGENTIC_DIR}")"
 AGENTIC_ENV_FILE="${AGENTIC_DIR}/.env"
+INVOCATION_DIR="$(pwd)"
 
 SANDBOX_VERSION="${OPENCODE_SANDBOX_VERSION:-2}"
 SANDBOX_NAME="${OPENCODE_SANDBOX_NAME:-cynomi-opencode-v${SANDBOX_VERSION}}"
 SANDBOX_TEMPLATE="${OPENCODE_SANDBOX_TEMPLATE:-cynomi/sandbox-opencode:latest}"
 BUILD_IMAGE_SCRIPT="${SCRIPT_DIR}/build-opencode-sandbox-image.sh"
+MCP_HOST_PORTS=(8085 8747 8757 8767 8777 8787 8797)
 
 read_config_value() {
   local key="$1"
@@ -39,6 +41,14 @@ if [ -d "${HOME}/.aws" ]; then
   EXTRA_WORKSPACES+=("${HOME}/.aws:ro")
 fi
 
+if [ -e "${HOME}/.claude-code-fast-permission-hook" ]; then
+  EXTRA_WORKSPACES+=("${HOME}/.claude-code-fast-permission-hook")
+fi
+
+if [ -d "${HOME}/.opencode" ]; then
+  EXTRA_WORKSPACES+=("${HOME}/.opencode")
+fi
+
 if ! docker sandbox ls --json | grep -q "${SANDBOX_NAME}"; then
   "${BUILD_IMAGE_SCRIPT}"
   docker sandbox create \
@@ -48,6 +58,12 @@ if ! docker sandbox ls --json | grep -q "${SANDBOX_NAME}"; then
     "${WORKSPACE_ROOT}" \
     "${EXTRA_WORKSPACES[@]}"
 fi
+
+PROXY_POLICY_ARGS=(--allow-cidr "::1/128")
+for mcp_port in "${MCP_HOST_PORTS[@]}"; do
+  PROXY_POLICY_ARGS+=(--allow-host "localhost:${mcp_port}")
+done
+docker sandbox network proxy "${SANDBOX_NAME}" "${PROXY_POLICY_ARGS[@]}" >/dev/null
 
 BOOTSTRAP_ENV_FILE="$(mktemp)"
 
@@ -59,6 +75,7 @@ trap cleanup EXIT
 
 cat > "${BOOTSTRAP_ENV_FILE}" <<EOF
 WORKSPACE_ROOT=${WORKSPACE_ROOT}
+OPENCODE_PROJECT_DIR=${INVOCATION_DIR}
 AWS_MOUNT_DIR=${HOME}/.aws
 CYNOMI_CODEARTIFACT_DOMAIN=$(read_config_value CYNOMI_CODEARTIFACT_DOMAIN)
 CYNOMI_CODEARTIFACT_OWNER=$(read_config_value CYNOMI_CODEARTIFACT_OWNER)

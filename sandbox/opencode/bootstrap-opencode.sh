@@ -5,6 +5,7 @@ BOOTSTRAP_ROOT="${OPENCODE_BOOTSTRAP_ROOT:-${XDG_STATE_HOME:-$HOME/.local/state}
 NPM_STATE_DIR="${BOOTSTRAP_ROOT}/npm"
 AWS_MOUNT_DIR="${AWS_MOUNT_DIR:-$HOME/.aws}"
 SANDBOX_AWS_DIR="${HOME}/.aws"
+OPENCODE_PROJECT_DIR="${OPENCODE_PROJECT_DIR:-$PWD}"
 
 CODEARTIFACT_DOMAIN="${CYNOMI_CODEARTIFACT_DOMAIN:-cynomi}"
 CODEARTIFACT_REPOSITORY="${CYNOMI_CODEARTIFACT_REPOSITORY:-cynomi-npm}"
@@ -87,6 +88,17 @@ if ! aws "${CODEARTIFACT_LOGIN_ARGS[@]}" >/dev/null; then
   exit 1
 fi
 
-npm install -g --silent --force @cynomi/opencode-linux
+npm install -g --silent --force @cynomi/opencode-linux @cynomi/claude-code-fast-permission-hook
 
-exec opencode "$@"
+if [ -d "${OPENCODE_PROJECT_DIR}" ]; then
+  cd "${OPENCODE_PROJECT_DIR}"
+fi
+
+if [ -f .env ]; then
+  set -a
+  . ./.env 2>/dev/null || true
+  set +a
+fi
+
+OPENCODE_BIN="$(command -v opencode)"
+exec "${OPENCODE_BIN}" "$@"

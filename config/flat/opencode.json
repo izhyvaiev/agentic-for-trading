@@ -4,31 +4,31 @@
   "mcp": {
     "atlassian": {
       "type": "remote",
-      "url": "http://localhost:8747/mcp"
+      "url": "http://host.docker.internal:8747/mcp"
     },
     "claude-context": {
       "type": "remote",
-      "url": "http://localhost:8767/mcp"
+      "url": "http://host.docker.internal:8767/mcp"
     },
     "postgres": {
       "type": "remote",
-      "url": "http://localhost:8787/mcp"
+      "url": "http://host.docker.internal:8787/mcp"
     },
     "CodeGraphContext": {
       "type": "remote",
-      "url": "http://localhost:8777/mcp"
+      "url": "http://host.docker.internal:8777/mcp"
     },
     "kibana": {
       "type": "remote",
-      "url": "http://localhost:8757/mcp"
+      "url": "http://host.docker.internal:8757/mcp"
     },
     "elaticsearch": {
       "type": "remote",
-      "url": "http://localhost:8085/mcp"
+      "url": "http://host.docker.internal:8085/mcp"
     },
     "figma-mcp": {
       "type": "remote",
-      "url": "http://localhost:8797/mcp"
+      "url": "http://host.docker.internal:8797/mcp"
     },
     "ref": {
       "type": "remote",
