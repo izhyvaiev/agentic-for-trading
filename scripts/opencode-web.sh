@@ -25,13 +25,38 @@ wait_for_sandbox() {
   return 1
 }
 
+cleanup_sandbox_web_port() {
+  if ! docker sandbox exec "${SANDBOX_NAME}" true >/dev/null 2>&1; then
+    return 0
+  fi
+
+  docker sandbox exec "${SANDBOX_NAME}" sh -lc "
+    pids=''
+    if command -v lsof >/dev/null 2>&1; then
+      pids=\$(lsof -tiTCP:${PORT} -sTCP:LISTEN 2>/dev/null || true)
+    fi
+    if [ -n \"\${pids}\" ]; then
+      kill \${pids} >/dev/null 2>&1 || true
+      sleep 1
+      kill -9 \${pids} >/dev/null 2>&1 || true
+    fi
+    pkill -f \"opencode web.*--port ${PORT}\" >/dev/null 2>&1 || true
+  " >/dev/null 2>&1 || true
+}
+
 cleanup() {
+  if [ -n "${WEB_PID:-}" ]; then
+    kill "${WEB_PID}" >/dev/null 2>&1 || true
+  fi
+
   if [ -n "${RELAY_PID:-}" ]; then
     kill "${RELAY_PID}" >/dev/null 2>&1 || true
   fi
 }
 
 trap cleanup EXIT INT TERM
+
+cleanup_sandbox_web_port
 
 "${SCRIPT_DIR}/opencode-sandbox.sh" web --port "${PORT}" "$@" &
 WEB_PID=$!
