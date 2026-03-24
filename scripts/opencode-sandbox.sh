@@ -38,15 +38,15 @@ read_config_value() {
 EXTRA_WORKSPACES=()
 
 if [ -d "${HOME}/.aws" ]; then
-  EXTRA_WORKSPACES+=("${HOME}/.aws:ro")
+  EXTRA_WORKSPACES+=("${HOME}/.aws")
 fi
 
 if [ -e "${HOME}/.claude-code-fast-permission-hook" ]; then
   EXTRA_WORKSPACES+=("${HOME}/.claude-code-fast-permission-hook")
 fi
 
-if [ -d "${HOME}/.opencode" ]; then
-  EXTRA_WORKSPACES+=("${HOME}/.opencode")
+if [ -d "${HOME}/.local/share/opencode" ]; then
+  EXTRA_WORKSPACES+=("${HOME}/.local/share/opencode:ro")
 fi
 
 if ! docker sandbox ls --json | grep -q "${SANDBOX_NAME}"; then
@@ -77,6 +77,8 @@ cat > "${BOOTSTRAP_ENV_FILE}" <<EOF
 WORKSPACE_ROOT=${WORKSPACE_ROOT}
 OPENCODE_PROJECT_DIR=${INVOCATION_DIR}
 AWS_MOUNT_DIR=${HOME}/.aws
+OPENCODE_MOUNT_DIR=${HOME}/.local/share/opencode
+CLAUDE_PERMISSION_HOOK_MOUNT_PATH=${HOME}/.claude-code-fast-permission-hook
 CYNOMI_CODEARTIFACT_DOMAIN=$(read_config_value CYNOMI_CODEARTIFACT_DOMAIN)
 CYNOMI_CODEARTIFACT_OWNER=$(read_config_value CYNOMI_CODEARTIFACT_OWNER)
 CYNOMI_CODEARTIFACT_REPOSITORY=$(read_config_value CYNOMI_CODEARTIFACT_REPOSITORY)
@@ -93,4 +95,9 @@ if [ -n "${AWS_PROFILE_VALUE}" ]; then
   printf 'AWS_PROFILE=%s\n' "${AWS_PROFILE_VALUE}" >> "${BOOTSTRAP_ENV_FILE}"
 fi
 
-docker sandbox exec --env-file "${BOOTSTRAP_ENV_FILE}" "${SANDBOX_NAME}" /usr/local/bin/bootstrap-opencode.sh "$@"
+EXEC_FLAGS=()
+if [ -t 0 ] && [ -t 1 ]; then
+  EXEC_FLAGS=(-i -t)
+fi
+
+docker sandbox exec "${EXEC_FLAGS[@]}" --env-file "${BOOTSTRAP_ENV_FILE}" "${SANDBOX_NAME}" /usr/local/bin/bootstrap-opencode.sh "$@"
