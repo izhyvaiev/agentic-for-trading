@@ -67,10 +67,9 @@ if [ ! -r "${AWS_MOUNT_DIR}/config" ] || [ ! -d "${AWS_MOUNT_DIR}/sso/cache" ]; 
   echo "Missing AWS SSO files in sandbox mount. Run aws sso login on host and mount ~/.aws as read-only." >&2
   exit 1
 fi
-
-mkdir -p "${SANDBOX_AWS_DIR}/sso"
+mkdir -p "${SANDBOX_AWS_DIR}"
 ln -sfn "${AWS_MOUNT_DIR}/config" "${SANDBOX_AWS_DIR}/config"
-ln -sfn "${AWS_MOUNT_DIR}/sso/cache" "${SANDBOX_AWS_DIR}/sso/cache"
+ln -sfn "${AWS_MOUNT_DIR}/sso" "${SANDBOX_AWS_DIR}/sso"
 
 export AWS_CONFIG_FILE="${SANDBOX_AWS_DIR}/config"
 

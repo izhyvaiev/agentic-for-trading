@@ -107,7 +107,7 @@ opencode-web() {
 
 Reload shell and run `opencode` from your projects root. This alias now starts OpenCode inside Docker Sandbox with runtime bootstrap.
 
-`opencode-web` starts `opencode web` on port `8484`, starts the documented host relay workaround (`socat` + `docker sandbox exec -i ... nc`), and opens `http://127.0.0.1:8484` in your browser.
+`opencode-web` starts `opencode web` on a random free localhost port (or `OPENCODE_WEB_PORT` when set), starts the documented host relay workaround (`socat` + `docker sandbox exec -i ... nc`), and opens the matching `http://127.0.0.1:<port>` URL in your browser.
 
 - run `opencode` in project dir
 - press `ctrl+p`, select "connect provider"
@@ -135,13 +135,17 @@ Create `opencode-env` file inside `agentic-development` with the following conte
 emulate -L zsh
 set -euo pipefail
 script_dir="${${(%):-%N}:A:h}"
-local bin="${script_dir}/scripts/opencode-sandbox.sh"
+local bin="${script_dir}/scripts/opencode-codenomad.sh"
 command "$bin" "$@"
 ```
 
 run `chmod +x opencode-env`
 
 This wrapper is safe when CodeNomad is launched from Finder/Applications on macOS because it resolves paths from the wrapper file location. If you keep the `AGENTIC_DEVELOPMENT_DIR` variant, launch CodeNomad from a shell that exports that variable.
+
+`scripts/opencode-codenomad.sh` starts sandboxed `opencode web` on a random free localhost port, relays that same port to host localhost, prints the final URL, and stays running in the foreground until CodeNomad (or you) stop it.
+
+CodeNomad integration details can vary by app version; if your version expects a fixed port, set `OPENCODE_WEB_PORT` in the wrapper environment before launching CodeNomad.
 
 - Open CodeNomad from your Applications folder
 - Press "Advanced Settings" button below "Browse Folders"
