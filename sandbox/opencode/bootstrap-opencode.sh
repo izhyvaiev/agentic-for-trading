@@ -61,7 +61,21 @@ if RESOLVED_CLAUDE_PERMISSION_HOOK_MOUNT_PATH="$(resolve_claude_permission_hook_
   ln -sfn "${RESOLVED_CLAUDE_PERMISSION_HOOK_MOUNT_PATH}" "${SANDBOX_CLAUDE_PERMISSION_HOOK_PATH}"
 fi
 
-export NPM_CONFIG_USERCONFIG="${NPM_STATE_DIR}/.npmrc"
+#export NPM_CONFIG_USERCONFIG="${NPM_STATE_DIR}/.npmrc"
+
+if [ ! -s "${NVM_DIR}/nvm.sh" ]; then
+  echo "nvm is not installed in the sandbox at ${NVM_DIR}. Rebuild the OpenCode sandbox image." >&2
+  exit 1
+fi
+
+unset NPM_CONFIG_PREFIX || true
+. "${NVM_DIR}/nvm.sh"
+nvm use "${OPENCODE_NODE_VERSION}" >/dev/null
+
+if [ "$(node -v)" != "v${OPENCODE_NODE_VERSION}" ]; then
+  echo "Expected node v${OPENCODE_NODE_VERSION} via nvm, got $(node -v)." >&2
+  exit 1
+fi
 
 if [ ! -r "${AWS_MOUNT_DIR}/config" ] || [ ! -d "${AWS_MOUNT_DIR}/sso/cache" ]; then
   echo "Missing AWS SSO files in sandbox mount. Run aws sso login on host and mount ~/.aws as read-only." >&2
@@ -78,7 +92,8 @@ if [ -f "${AWS_MOUNT_DIR}/credentials" ]; then
   export AWS_SHARED_CREDENTIALS_FILE="${SANDBOX_AWS_DIR}/credentials"
 fi
 
-unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_SECURITY_TOKEN AWS_SESSION_EXPIRATION || true
+unset ANTHROPIC_API_KEY OPENAI_API_KEY GOOGLE_GENERATIVE_AI_API_KEY AWS_ACCESS_KEY_ID GROQ_API_KEY || true
+unset AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_SECURITY_TOKEN AWS_SESSION_EXPIRATION || true
 
 if [ -n "${AWS_PROFILE:-}" ]; then
   export AWS_PROFILE
@@ -103,10 +118,6 @@ CODEARTIFACT_LOGIN_ARGS=(
   --namespace
   "${CODEARTIFACT_NAMESPACE}"
 )
-
-if [ -n "${CODEARTIFACT_OWNER}" ]; then
-  CODEARTIFACT_LOGIN_ARGS+=(--domain-owner "${CODEARTIFACT_OWNER}")
-fi
 
 CODEARTIFACT_REGION="${CYNOMI_CODEARTIFACT_REGION:-${AWS_REGION:-${AWS_DEFAULT_REGION:-}}}"
 
