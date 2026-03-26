@@ -1,0 +1,163 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BOOTSTRAP_ROOT="${CLAUDE_BOOTSTRAP_ROOT:-${XDG_STATE_HOME:-$HOME/.local/state}/claude-bootstrap}"
+NPM_STATE_DIR="${BOOTSTRAP_ROOT}/npm"
+AWS_MOUNT_DIR="${AWS_MOUNT_DIR:-$HOME/.aws}"
+SANDBOX_AWS_DIR="${HOME}/.aws"
+CLAUDE_PROJECT_DIR="${CLAUDE_PROJECT_DIR:-$PWD}"
+
+CODEARTIFACT_DOMAIN="${CYNOMI_CODEARTIFACT_DOMAIN:-cynomi}"
+CODEARTIFACT_REPOSITORY="${CYNOMI_CODEARTIFACT_REPOSITORY:-cynomi-npm}"
+CODEARTIFACT_NAMESPACE="${CYNOMI_CODEARTIFACT_NAMESPACE:-@cynomi}"
+CODEARTIFACT_OWNER="${CYNOMI_CODEARTIFACT_OWNER:-${CODEARTIFACT_DOMAIN_OWNER:-}}"
+
+mkdir -p "${BOOTSTRAP_ROOT}" "${NPM_STATE_DIR}"
+chmod 700 "${BOOTSTRAP_ROOT}" "${NPM_STATE_DIR}"
+
+export NPM_CONFIG_USERCONFIG="${NPM_STATE_DIR}/.npmrc"
+
+if [ ! -s "${NVM_DIR}/nvm.sh" ]; then
+  echo "nvm is not installed in the sandbox at ${NVM_DIR}. Rebuild the Claude sandbox image." >&2
+  exit 1
+fi
+
+unset NPM_CONFIG_PREFIX || true
+. "${NVM_DIR}/nvm.sh"
+nvm use "${CLAUDE_NODE_VERSION}" >/dev/null
+
+if [ "$(node -v)" != "v${CLAUDE_NODE_VERSION}" ]; then
+  echo "Expected node v${CLAUDE_NODE_VERSION} via nvm, got $(node -v)." >&2
+  exit 1
+fi
+
+if [ ! -r "${AWS_MOUNT_DIR}/config" ] || [ ! -d "${AWS_MOUNT_DIR}/sso/cache" ]; then
+  echo "Missing AWS SSO files in sandbox mount. Run aws sso login on host and mount ~/.aws as read-only." >&2
+  exit 1
+fi
+
+mkdir -p "${SANDBOX_AWS_DIR}"
+ln -sfn "${AWS_MOUNT_DIR}/config" "${SANDBOX_AWS_DIR}/config"
+ln -sfn "${AWS_MOUNT_DIR}/sso" "${SANDBOX_AWS_DIR}/sso"
+export AWS_CONFIG_FILE="${SANDBOX_AWS_DIR}/config"
+
+if [ -f "${AWS_MOUNT_DIR}/credentials" ]; then
+  ln -sfn "${AWS_MOUNT_DIR}/credentials" "${SANDBOX_AWS_DIR}/credentials"
+  export AWS_SHARED_CREDENTIALS_FILE="${SANDBOX_AWS_DIR}/credentials"
+fi
+
+unset ANTHROPIC_API_KEY OPENAI_API_KEY GOOGLE_GENERATIVE_AI_API_KEY AWS_ACCESS_KEY_ID GROQ_API_KEY || true
+unset AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_SECURITY_TOKEN AWS_SESSION_EXPIRATION || true
+
+if [ -n "${AWS_PROFILE:-}" ] && ! aws configure get region --profile "${AWS_PROFILE}" >/dev/null 2>&1; then
+  echo "AWS profile '${AWS_PROFILE}' is not ready inside the sandbox. Run 'aws sso login --profile ${AWS_PROFILE}' on the host, or unset AWS_PROFILE so the default AWS config is used." >&2
+  exit 1
+fi
+
+if [ -n "${AWS_PROFILE:-}" ]; then
+  export AWS_PROFILE
+else
+  unset AWS_PROFILE || true
+fi
+
+CODEARTIFACT_LOGIN_ARGS=(
+  codeartifact
+  login
+  --tool
+  npm
+  --repository
+  "${CODEARTIFACT_REPOSITORY}"
+  --domain
+  "${CODEARTIFACT_DOMAIN}"
+  --namespace
+  "${CODEARTIFACT_NAMESPACE}"
+)
+
+if [ -n "${CODEARTIFACT_OWNER}" ]; then
+  CODEARTIFACT_LOGIN_ARGS+=(--domain-owner "${CODEARTIFACT_OWNER}")
+fi
+
+CODEARTIFACT_REGION="${CYNOMI_CODEARTIFACT_REGION:-${AWS_REGION:-${AWS_DEFAULT_REGION:-}}}"
+
+if [ -z "${CODEARTIFACT_REGION}" ]; then
+  if [ -n "${AWS_PROFILE:-}" ]; then
+    CODEARTIFACT_REGION="$(aws configure get region --profile "${AWS_PROFILE}" 2>/dev/null || true)"
+  fi
+
+  if [ -z "${CODEARTIFACT_REGION}" ]; then
+    CODEARTIFACT_REGION="$(aws configure get region 2>/dev/null || true)"
+  fi
+fi
+
+if [ -n "${CODEARTIFACT_REGION}" ]; then
+  CODEARTIFACT_LOGIN_ARGS+=(--region "${CODEARTIFACT_REGION}")
+fi
+
+if ! aws "${CODEARTIFACT_LOGIN_ARGS[@]}" >/dev/null; then
+  if [ -n "${AWS_PROFILE:-}" ]; then
+    echo "CodeArtifact login failed for AWS profile '${AWS_PROFILE}'. Verify the mounted ~/.aws SSO session with 'aws sso login --profile ${AWS_PROFILE}' on the host." >&2
+  else
+    echo "CodeArtifact login failed using the default AWS config from the mounted ~/.aws directory. Verify your host AWS SSO session with 'aws sso login'." >&2
+  fi
+  exit 1
+fi
+
+npm install -g --silent --force @cynomi/claude-code-fast-permission-hook
+
+CLAUDE_SETTINGS_PATH="${HOME}/.claude/settings.json"
+mkdir -p "$(dirname "${CLAUDE_SETTINGS_PATH}")"
+
+node - "${CLAUDE_SETTINGS_PATH}" <<'NODE'
+const fs = require("node:fs");
+
+const settingsPath = process.argv[2];
+let settings = {};
+
+if (fs.existsSync(settingsPath)) {
+  try {
+    settings = JSON.parse(fs.readFileSync(settingsPath, "utf8"));
+  } catch {
+    settings = {};
+  }
+}
+
+if (typeof settings !== "object" || settings === null || Array.isArray(settings)) {
+  settings = {};
+}
+
+if (typeof settings.hooks !== "object" || settings.hooks === null || Array.isArray(settings.hooks)) {
+  settings.hooks = {};
+}
+
+settings.hooks.PermissionRequest = [
+  {
+    matcher: "*",
+    hooks: [
+      {
+        type: "command",
+        command: "cf-approve permission",
+      },
+    ],
+  },
+];
+
+fs.writeFileSync(settingsPath, `${JSON.stringify(settings, null, 2)}\n`);
+NODE
+
+if [ -d "${CLAUDE_PROJECT_DIR}" ]; then
+  cd "${CLAUDE_PROJECT_DIR}"
+fi
+
+if [ -f .env ]; then
+  set -a
+  . ./.env 2>/dev/null || true
+  set +a
+fi
+
+CLAUDE_BIN="$(command -v claude)"
+
+if [ -t 1 ]; then
+  clear
+fi
+
+exec "${CLAUDE_BIN}" "$@"

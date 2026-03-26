@@ -136,7 +136,7 @@ for i in "${!repo_names[@]}"; do
 
     echo "  Path: $dir_path"
 
-    if (uvx codegraphcontext index "$dir_path"); then
+    if (uvx --with 'tree-sitter-language-pack>=0.6.0,<1.0.0' codegraphcontext index "$dir_path"); then
         echo "  Successfully indexed"
         indexed_names+=("$name")
         indexed_rel_paths+=("$rel_path")
@@ -157,7 +157,7 @@ echo "  Failed: $failed"
 echo "  Total repos: ${#repo_names[@]}"
 echo "----------------------------------------"
 
-uvx codegraphcontext list
+uvx --with 'tree-sitter-language-pack>=0.6.0,<1.0.0' codegraphcontext list
 
 ECOSYSTEM_FILE="$AGENTIC_DIR/agentic-mcp/code-graph-context/ecosystem.config.cjs"
 echo ""
