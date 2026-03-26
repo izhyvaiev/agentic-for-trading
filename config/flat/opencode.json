@@ -93,8 +93,7 @@
       "more *.env.*": "deny",
       "git *": "allow",
       "npm *": "allow",
-      "grep *": "allow",
-      "ckb *": "allow"
+      "grep *": "allow"
     },
     "CodeGraphContext_*": "ask",
     "CodeGraphContext_find_code": "allow",
