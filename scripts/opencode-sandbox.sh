@@ -101,9 +101,8 @@ if [ -n "${AWS_PROFILE_VALUE}" ]; then
   printf 'AWS_PROFILE=%s\n' "${AWS_PROFILE_VALUE}" >> "${BOOTSTRAP_ENV_FILE}"
 fi
 
-EXEC_FLAGS=()
 if [ -t 0 ] && [ -t 1 ]; then
-  EXEC_FLAGS=(-i -t)
+  docker sandbox exec -i -t --env-file "${BOOTSTRAP_ENV_FILE}" "${SANDBOX_NAME}" /usr/local/bin/bootstrap-opencode.sh "$@"
+else
+  docker sandbox exec --env-file "${BOOTSTRAP_ENV_FILE}" "${SANDBOX_NAME}" /usr/local/bin/bootstrap-opencode.sh "$@"
 fi
-
-docker sandbox exec "${EXEC_FLAGS[@]}" --env-file "${BOOTSTRAP_ENV_FILE}" "${SANDBOX_NAME}" /usr/local/bin/bootstrap-opencode.sh "$@"
