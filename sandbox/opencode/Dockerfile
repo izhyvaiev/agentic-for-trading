@@ -27,13 +27,51 @@ RUN apt-get update \
     libxkbcommon0 \
     libxrandr2 \
     netcat-openbsd \
-    python-is-python3 \
-    python3 \
-    python3-pip \
-    python3-venv \
     socat \
-    unzip \
-  && rm -rf /var/lib/apt/lists/*
+    unzip
+
+RUN set -eux; \
+  PYTHON_BIN=""; \
+  for PYTHON_VERSION in 3.11 3.12 3.10; do \
+    if apt-get install -y --no-install-recommends "python${PYTHON_VERSION}" "python${PYTHON_VERSION}-venv"; then \
+      PYTHON_BIN="/usr/bin/python${PYTHON_VERSION}"; \
+      break; \
+    fi; \
+  done; \
+  if [ -z "${PYTHON_BIN}" ]; then \
+    PYTHON_SOURCE_VERSION="3.11.11"; \
+    apt-get install -y --no-install-recommends \
+      build-essential \
+      libbz2-dev \
+      libffi-dev \
+      liblzma-dev \
+      libreadline-dev \
+      libsqlite3-dev \
+      libssl-dev \
+      tk-dev \
+      wget \
+      xz-utils \
+      zlib1g-dev; \
+    wget -qO /tmp/Python.tgz "https://www.python.org/ftp/python/${PYTHON_SOURCE_VERSION}/Python-${PYTHON_SOURCE_VERSION}.tgz"; \
+    tar -xzf /tmp/Python.tgz -C /tmp; \
+    cd "/tmp/Python-${PYTHON_SOURCE_VERSION}"; \
+    ./configure --prefix=/opt/python3.11 --with-ensurepip=install; \
+    make -j"$(nproc)"; \
+    make altinstall; \
+    PYTHON_BIN="/opt/python3.11/bin/python3.11"; \
+    rm -rf "/tmp/Python-${PYTHON_SOURCE_VERSION}" /tmp/Python.tgz; \
+  fi; \
+  if [ -z "${PYTHON_BIN}" ]; then \
+    echo "Failed to install a supported Python version (3.11/3.12/3.10)." >&2; \
+    exit 1; \
+  fi; \
+  "${PYTHON_BIN}" -m ensurepip --upgrade || true; \
+  printf '%s\n' '#!/usr/bin/env bash' 'exec /usr/local/bin/python -m pip "$@"' > /usr/local/bin/pip; \
+  chmod +x /usr/local/bin/pip; \
+  ln -sf /usr/local/bin/pip /usr/local/bin/pip3; \
+  ln -sf "${PYTHON_BIN}" /usr/local/bin/python; \
+  ln -sf "${PYTHON_BIN}" /usr/local/bin/python3; \
+  rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -p /var/lib/opencode-bootstrap
 

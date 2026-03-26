@@ -59,7 +59,13 @@ if ! docker sandbox ls --json | grep -q "${SANDBOX_NAME}"; then
     "${EXTRA_WORKSPACES[@]}"
 fi
 
-PROXY_POLICY_ARGS=(--allow-cidr "::1/128")
+PROXY_POLICY_ARGS=(
+  --allow-cidr "::1/128"
+  --allow-cidr "10.0.0.0/8"
+  --allow-host "dashboard.release.int.cynomi.com:443"
+  --allow-host "dashboard.develop.int.cynomi.com:443"
+  --allow-host "dashboard.preprod.int.eu2.cynomi.com:443"
+)
 for mcp_port in "${MCP_HOST_PORTS[@]}"; do
   PROXY_POLICY_ARGS+=(--allow-host "localhost:${mcp_port}")
 done
@@ -88,6 +94,7 @@ CODEARTIFACT_DOMAIN_OWNER=$(read_config_value CODEARTIFACT_DOMAIN_OWNER)
 CODEARTIFACT_REPOSITORY=$(read_config_value CODEARTIFACT_REPOSITORY)
 AWS_REGION=$(read_config_value AWS_REGION)
 AWS_DEFAULT_REGION=$(read_config_value AWS_DEFAULT_REGION)
+PLAYWRIGHT_NODEJS_PATH=/home/agent/.nvm/versions/node/v20.18.2/bin/node
 EOF
 
 AWS_PROFILE_VALUE="$(read_config_value AWS_PROFILE)"

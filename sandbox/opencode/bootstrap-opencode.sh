@@ -13,6 +13,49 @@ CLAUDE_PERMISSION_HOOK_MOUNT_PATH="${CLAUDE_PERMISSION_HOOK_MOUNT_PATH:-}"
 SANDBOX_CLAUDE_PERMISSION_HOOK_PATH="${HOME}/.claude-code-fast-permission-hook"
 OPENCODE_PROJECT_DIR="${OPENCODE_PROJECT_DIR:-$PWD}"
 
+install_playwright_questing_compat_deps() {
+  if ! command -v apt-get >/dev/null 2>&1; then
+    return 0
+  fi
+
+  local sudo_cmd=""
+  if [ "$(id -u)" -ne 0 ]; then
+    sudo_cmd="sudo"
+  fi
+
+  local arch
+  arch="$(dpkg --print-architecture 2>/dev/null || uname -m)"
+  if [ "${arch}" != "arm64" ] && [ "${arch}" != "aarch64" ]; then
+    return 0
+  fi
+
+  local codename=""
+  if [ -r /etc/os-release ]; then
+    codename="$(. /etc/os-release && printf '%s' "${VERSION_CODENAME:-}")"
+  fi
+
+  if [ "${codename}" != "questing" ]; then
+    return 0
+  fi
+
+  ${sudo_cmd} apt-get update
+  ${sudo_cmd} apt-get install -y wget libx264-164
+
+  if ! dpkg -s libicu74 >/dev/null 2>&1; then
+    wget -q -O /tmp/libicu74_74.2-1ubuntu4_arm64.deb \
+      https://old-releases.ubuntu.com/ubuntu/pool/main/i/icu/libicu74_74.2-1ubuntu4_arm64.deb
+  fi
+
+  if ! dpkg -s libxml2 >/dev/null 2>&1; then
+    wget -q -O /tmp/libxml2_2.12.7+dfsg-3ubuntu0.3_arm64.deb \
+      https://old-releases.ubuntu.com/ubuntu/pool/main/libx/libxml2/libxml2_2.12.7+dfsg-3ubuntu0.3_arm64.deb
+  fi
+
+  if [ -f /tmp/libicu74_74.2-1ubuntu4_arm64.deb ] || [ -f /tmp/libxml2_2.12.7+dfsg-3ubuntu0.3_arm64.deb ]; then
+    ${sudo_cmd} apt-get install -y /tmp/libicu74_74.2-1ubuntu4_arm64.deb /tmp/libxml2_2.12.7+dfsg-3ubuntu0.3_arm64.deb
+  fi
+}
+
 CODEARTIFACT_DOMAIN="${CYNOMI_CODEARTIFACT_DOMAIN:-cynomi}"
 CODEARTIFACT_REPOSITORY="${CYNOMI_CODEARTIFACT_REPOSITORY:-cynomi-npm}"
 CODEARTIFACT_NAMESPACE="${CYNOMI_CODEARTIFACT_NAMESPACE:-@cynomi}"
@@ -155,6 +198,8 @@ if [ -f .env ]; then
   . ./.env 2>/dev/null || true
   set +a
 fi
+
+install_playwright_questing_compat_deps
 
 OPENCODE_BIN="$(command -v opencode)"
 exec "${OPENCODE_BIN}" "$@"
