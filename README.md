@@ -1,97 +1,69 @@
-Make sure you're logged into AWS SSO in the terminal:
+# Agentic Development Setup (Sandbox-first)
+
+OpenCode setup is sandbox-only now. Do not install or run host-global OpenCode for this workspace.
+
+## 1) Host prerequisites
+
+Install required host tools:
+
+```bash
+brew install uv socat
+```
+
+Ensure Docker Sandbox is available:
+
+```bash
+docker sandbox version
+```
+
+Ensure AWS SSO session is active before launching sandboxed OpenCode:
 
 ```bash
 aws sso login
 ```
 
-You'll need uv to use MCPs:
+## 2) Configure agentic-development
 
-```bash
-brew install uv
-```
-
-Setup project .env
+Create local env file:
 
 ```bash
 cp .env.example .env
 ```
 
-fill the .env with you values
+Fill `.env` with required values (CodeArtifact/AWS and MCP-related keys used by your setup).
 
-Pull the latest changes from tooling repo main branch.
+## 3) Initialize cynomish and host MCP stack
 
-Ensure you have cynomish build and initialized in tooling repo `cynomish` dir:
+From `tooling/cynomish`:
 
 ```bash
 npm i && npm link
 ```
 
-init cynomish in the directory where you have all your projects (no need to run --force if you already have it init):
+From your multi-repo root (where all repos live):
 
 ```bash
 cynomish init && cynomish clone
-```
-
-init your agentic setup
-
-```bash
 cynomish sync-agentic
 cynomish setup-mcp
 cynomish start-mcp
 ```
 
-Install AI-Assisted command approval
+Phase-one architecture keeps MCP infrastructure host-managed. Sandboxed OpenCode connects to MCPs through host HTTP endpoints.
 
-```bash
-npm install -g @cynomi/claude-code-fast-permission-hook
-cf-approve install
-```
+## 4) Build sandbox image
 
-Select OpenAI as provider, use shared OpenAI key from bitwarden
-
-# Claude Setup
-
-```bash
-curl -fsSL https://claude.ai/install.sh | bash
-```
-
-in project dir run `claude` and answer questions
-
-```bash
-which claude
-```
-
-append to ~/.zshrc, replacing [PATH TO BINARY FROM "which claude"] with the output from the above command
-
-```
-claude() {
-  emulate -L zsh
-  local bin="[PATH TO BINARY FROM 'which claude']"
-
-  if [[ -f .env ]]; then
-    (
-      set -a
-      source .env 2>/dev/null || true
-      set +a
-      command "$bin" "$@"
-    )
-  else
-    command "$bin" "$@"
-  fi
-}
-```
-
-Optionally install desktop app by downloading it from https://claude.com/download
-
-# Opencode Setup
+From `agentic-development`:
 
 ```bash
 ./scripts/build-opencode-sandbox-image.sh
 ```
 
-[`build-opencode-sandbox-image.sh`](scripts/build-opencode-sandbox-image.sh:1) builds and tags the local sandbox image as `cynomi/sandbox-opencode:latest`. [`opencode-sandbox.sh`](scripts/opencode-sandbox.sh:46) also runs it automatically before creating a missing sandbox.
+This builds `cynomi/sandbox-opencode:latest`. The launch script will also auto-build if sandbox is missing.
 
-append to ~/.zshrc
+## 5) Add shell wrappers
+
+Append to `~/.zshrc`:
 
 ```zsh
 export AGENTIC_DEVELOPMENT_DIR="/path/to/agentic-development"
@@ -105,55 +77,60 @@ opencode-web() {
 }
 ```
 
-Reload shell and run `opencode` from your projects root. This alias now starts OpenCode inside Docker Sandbox with runtime bootstrap.
+Reload shell.
 
-`opencode-web` starts `opencode web` on a random free localhost port (or `OPENCODE_WEB_PORT` when set), starts the documented host relay workaround (`socat` + `docker sandbox exec -i ... nc`), and opens the matching `http://127.0.0.1:<port>` URL in your browser.
+## 6) Launch OpenCode (sandbox)
 
-- run `opencode` in project dir
-- press `ctrl+p`, select "connect provider"
-- select OpenAI => ChatGPT Plus/Pro Browser => login into your cynomi chatgpt account
-- press `ctrl+p`, select "connect provider"
-- select "Github Copilot" => connect your copilot account
+From your multi-repo root:
 
-Prefer OpenAI models over Coplot models. Copliot models except GPT-5.3-Codex have only 128K of context
-
-If you want GUI:
-
-- Download latest stable release from https://github.com/NeuralNomadsAI/CodeNomad/releases
-- Copy the binary into Applications
-- Allow permissions by:
-
-```
-xattr -l /Applications/CodeNomad.app
-xattr -dr com.apple.quarantine /Applications/CodeNomad.app
+```bash
+opencode
 ```
 
-Create `opencode-env` file inside `agentic-development` with the following content
+Connect providers in OpenCode UI:
 
+- OpenAI (preferred for larger-context workflows)
+- GitHub Copilot
+
+## 7) Optional browser UI
+
+```bash
+opencode-web
 ```
-#!/bin/zsh
-emulate -L zsh
-set -euo pipefail
-script_dir="${${(%):-%N}:A:h}"
-local bin="${script_dir}/scripts/opencode-codenomad.sh"
-command "$bin" "$@"
+
+This starts sandboxed `opencode web` and exposes it on host localhost through relay (`socat` + `docker sandbox exec -i` + `nc`).
+
+If needed, pin port:
+
+```bash
+export OPENCODE_WEB_PORT=37777
+opencode-web
 ```
 
-run `chmod +x opencode-env`
+## 8) Optional CodeNomad integration
 
-This wrapper is safe when CodeNomad is launched from Finder/Applications on macOS because it resolves paths from the wrapper file location. If you keep the `AGENTIC_DEVELOPMENT_DIR` variant, launch CodeNomad from a shell that exports that variable.
+In CodeNomad advanced settings, set "Path to Opencode" directly to:
 
-`scripts/opencode-codenomad.sh` starts sandboxed `opencode web` on a random free localhost port, relays that same port to host localhost, prints the final URL, and stays running in the foreground until CodeNomad (or you) stop it.
-
-CodeNomad integration details can vary by app version; if your version expects a fixed port, set `OPENCODE_WEB_PORT` in the wrapper environment before launching CodeNomad.
-
-- Open CodeNomad from your Applications folder
-- Press "Advanced Settings" button below "Browse Folders"
-- insert path to "opencode-env" to "Enter Path to Opencode" field and press "Add"
-- Close settings and open your agentic-development folder in CodeNomad
-
-Finally open Claude Code/Opencode/CodeNomad at the directory with all your projects and ask AI to index it for semantic search:
-
+```bash
+/path/to/agentic-development/scripts/opencode-codenomad.sh
 ```
-Please index project root directory with claude context
-```
+
+If your local checkout path is different, use your absolute path to `scripts/opencode-codenomad.sh`.
+
+## What changed from old setup
+
+- Removed obsolete host-native OpenCode setup path.
+- Removed obsolete host-global permission hook install step for OpenCode bootstrap.
+- Removed legacy Claude host wrapper instructions from this guide.
+- Sandbox launcher now handles runtime bootstrap, AWS/CodeArtifact auth flow, MCP host-access routing, and Playwright Node runtime env.
+- Host access to sandbox web endpoints is relay-based (no native `-p` publishing in phase one).
+
+## Known limitations (current baseline)
+
+- Sandbox networking is HTTP/HTTPS proxy mediated.
+- Host-to-sandbox native port publishing is not available.
+- Internal HTTPS behavior can differ between host curl and sandbox curl in some cases; treat this as an active networking risk under investigation.
+
+## Additional docs
+
+- `./opencode/sandbox/README.md`

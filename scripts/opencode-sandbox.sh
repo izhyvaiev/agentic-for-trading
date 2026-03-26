@@ -61,7 +61,6 @@ fi
 
 PROXY_POLICY_ARGS=(
   --allow-cidr "::1/128"
-  --allow-cidr "10.0.0.0/8"
   --allow-host "dashboard.release.int.cynomi.com:443"
   --allow-host "dashboard.develop.int.cynomi.com:443"
   --allow-host "dashboard.preprod.int.eu2.cynomi.com:443"

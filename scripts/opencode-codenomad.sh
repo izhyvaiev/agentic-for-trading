@@ -9,7 +9,7 @@ SANDBOX_VERSION="${OPENCODE_SANDBOX_VERSION:-2}"
 SANDBOX_NAME="${OPENCODE_SANDBOX_NAME:-cynomi-opencode-v${SANDBOX_VERSION}}"
 
 pick_random_port() {
-  python3 -c "import socket; s=socket.socket(); s.bind(('127.0.0.1', 0)); print(s.getsockname()[1]); s.close()"
+  node -e "const net=require('net');const s=net.createServer();s.listen(0,'127.0.0.1',()=>{console.log(s.address().port);s.close();});"
 }
 
 PORT="${OPENCODE_WEB_PORT:-}"
