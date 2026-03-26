@@ -51,15 +51,16 @@ cynomish start-mcp
 
 Phase-one architecture keeps MCP infrastructure host-managed. Sandboxed OpenCode connects to MCPs through host HTTP endpoints.
 
-## 4) Build sandbox image
+## 4) Build sandbox images
 
 From `agentic-development`:
 
 ```bash
+./scripts/build-claude-sandbox-image.sh
 ./scripts/build-opencode-sandbox-image.sh
 ```
 
-This builds `cynomi/sandbox-opencode:latest`. The launch script will also auto-build if sandbox is missing.
+This builds `cynomi/sandbox-claude:latest` and `cynomi/sandbox-opencode:latest`. Each launch script auto-builds its image if the sandbox is missing.
 
 ## 5) Add shell wrappers
 
@@ -67,6 +68,11 @@ Append to `~/.zshrc`:
 
 ```zsh
 export AGENTIC_DEVELOPMENT_DIR="/path/to/agentic-development"
+
+
+claude() {
+  "$AGENTIC_DEVELOPMENT_DIR/scripts/claude-sandbox.sh" "$@"
+}
 
 opencode() {
   "$AGENTIC_DEVELOPMENT_DIR/scripts/opencode-sandbox.sh" "$@"
@@ -79,7 +85,17 @@ opencode-web() {
 
 Reload shell.
 
-## 6) Launch OpenCode (sandbox)
+## 6) Launch Claude Code (sandbox)
+
+From your multi-repo root:
+
+```bash
+claude
+```
+
+This is pure CLI sandboxing with curated env injection and host-managed MCP access; no web or CodeNomad wrapper is involved.
+
+## 7) Launch OpenCode (sandbox)
 
 From your multi-repo root:
 
@@ -92,7 +108,7 @@ Connect providers in OpenCode UI:
 - OpenAI (preferred for larger-context workflows)
 - GitHub Copilot
 
-## 7) Optional browser UI
+## 8) Optional browser UI
 
 ```bash
 opencode-web
@@ -107,7 +123,7 @@ export OPENCODE_WEB_PORT=37777
 opencode-web
 ```
 
-## 8) Optional CodeNomad integration
+## 9) Optional CodeNomad integration
 
 In CodeNomad advanced settings, set "Path to Opencode" directly to:
 
@@ -133,4 +149,5 @@ If your local checkout path is different, use your absolute path to `scripts/ope
 
 ## Additional docs
 
-- `./opencode/sandbox/README.md`
+- `./sandbox/claude/README.md`
+- `./sandbox/opencode/README.md`

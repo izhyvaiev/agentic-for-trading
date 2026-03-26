@@ -4,6 +4,7 @@ USER root
 
 ENV NVM_VERSION=v0.40.3
 ENV OPENCODE_NODE_VERSION=20.18.2
+ENV GIT_AI_VERSION=v1.1.20
 ENV NPM_CONFIG_PREFIX=
 
 RUN apt-get update \
@@ -24,11 +25,42 @@ RUN apt-get update \
     libxcomposite1 \
     libxdamage1 \
     libxfixes3 \
+    libx264-164 \
     libxkbcommon0 \
     libxrandr2 \
     netcat-openbsd \
     socat \
     unzip
+
+RUN set -eux; \
+  arch="$(dpkg --print-architecture)"; \
+  codename="$(. /etc/os-release && printf '%s' "${VERSION_CODENAME:-}")"; \
+  if [ "${arch}" = "arm64" ] && [ "${codename}" = "questing" ]; then \
+    curl -fsSL -o /tmp/libicu74_74.2-1ubuntu4_arm64.deb \
+      https://old-releases.ubuntu.com/ubuntu/pool/main/i/icu/libicu74_74.2-1ubuntu4_arm64.deb; \
+    curl -fsSL -o /tmp/libxml2_2.12.7+dfsg-3ubuntu0.3_arm64.deb \
+      https://old-releases.ubuntu.com/ubuntu/pool/main/libx/libxml2/libxml2_2.12.7+dfsg-3ubuntu0.3_arm64.deb; \
+    apt-get install -y /tmp/libicu74_74.2-1ubuntu4_arm64.deb /tmp/libxml2_2.12.7+dfsg-3ubuntu0.3_arm64.deb; \
+    rm -f /tmp/libicu74_74.2-1ubuntu4_arm64.deb /tmp/libxml2_2.12.7+dfsg-3ubuntu0.3_arm64.deb; \
+  fi
+
+RUN set -eux; \
+  arch="$(dpkg --print-architecture)"; \
+  case "${arch}" in \
+    amd64) git_ai_arch="x64" ;; \
+    arm64) git_ai_arch="arm64" ;; \
+    *) echo "Unsupported architecture for git-ai: ${arch}" >&2; exit 1 ;; \
+  esac; \
+  install_dir="/opt/git-ai/bin"; \
+  mkdir -p "${install_dir}"; \
+  curl -fsSL -o "${install_dir}/git-ai" "https://github.com/git-ai-project/git-ai/releases/download/${GIT_AI_VERSION}/git-ai-linux-${git_ai_arch}"; \
+  chmod +x "${install_dir}/git-ai"; \
+  ln -sfn "${install_dir}/git-ai" "${install_dir}/git"; \
+  ln -sfn /usr/bin/git "${install_dir}/git-og"; \
+  mkdir -p /home/agent/.git-ai /root/.git-ai; \
+  printf '{\n  "git_path": "/usr/bin/git"\n}\n' > /root/.git-ai/config.json; \
+  cp /root/.git-ai/config.json /home/agent/.git-ai/config.json; \
+  chown -R agent:agent /home/agent/.git-ai
 
 RUN set -eux; \
   PYTHON_BIN=""; \
@@ -81,7 +113,7 @@ RUN chmod +x /usr/local/bin/bootstrap-opencode.sh
 USER agent
 
 ENV NVM_DIR=/home/agent/.nvm
-ENV PATH=${NVM_DIR}/versions/node/v20.18.2/bin:${PATH}
+ENV PATH=/opt/git-ai/bin:${NVM_DIR}/versions/node/v20.18.2/bin:${PATH}
 
 RUN curl -fsSL "https://raw.githubusercontent.com/nvm-sh/nvm/${NVM_VERSION}/install.sh" | bash \
   && bash -lc 'unset NPM_CONFIG_PREFIX && . "${NVM_DIR}/nvm.sh" && nvm install "${OPENCODE_NODE_VERSION}" && nvm alias default "${OPENCODE_NODE_VERSION}" && nvm use default'

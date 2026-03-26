@@ -2,7 +2,7 @@
   "mcpServers": {
     "atlassian": {
       "type": "http",
-      "url": "http://localhost:8747/mcp",
+      "url": "http://host.docker.internal:8747/mcp",
       "alwaysAllow": [
         "confluence_search_user",
         "confluence_get_labels",
@@ -29,12 +29,12 @@
     },
     "claude-context": {
       "type": "http",
-      "url": "http://localhost:8767/mcp",
+      "url": "http://host.docker.internal:8767/mcp",
       "alwaysAllow": ["index_codebase", "search_code", "get_indexing_status"]
     },
     "postgres": {
       "type": "http",
-      "url": "http://localhost:8787/mcp",
+      "url": "http://host.docker.internal:8787/mcp",
       "alwaysAllow": [
         "list_schemas",
         "list_objects",
@@ -51,7 +51,7 @@
     },
     "elaticsearch": {
       "type": "http",
-      "url": "http://localhost:8085/mcp",
+      "url": "http://host.docker.internal:8085/mcp",
       "alwaysAllow": [
         "list_indices",
         "get_mappings",
@@ -62,7 +62,7 @@
     },
     "CodeGraphContext": {
       "type": "http",
-      "url": "http://localhost:8777/mcp",
+      "url": "http://host.docker.internal:8777/mcp",
       "alwaysAllow": [
         "find_code",
         "analyze_code_relationships",
@@ -79,12 +79,12 @@
     },
     "figma-mcp": {
       "type": "http",
-      "url": "http://localhost:8797/mcp",
+      "url": "http://host.docker.internal:8797/mcp",
       "alwaysAllow": ["get_figma_data", "download_figma_images"]
     },
     "kibana": {
       "type": "http",
-      "url": "http://localhost:8757/mcp",
+      "url": "http://host.docker.internal:8757/mcp",
       "alwaysAllow": [
         "get_status",
         "execute_kb_api",
