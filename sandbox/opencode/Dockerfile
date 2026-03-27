@@ -29,6 +29,9 @@ RUN apt-get update \
     libxkbcommon0 \
     libxrandr2 \
     netcat-openbsd \
+    postgresql \
+    postgresql-client \
+    postgresql-postgis \
     socat \
     unzip
 

@@ -29,6 +29,13 @@ setup_native_node_modules() {
   (cd "$wt_path" && npm i)
 }
 
+discard_worktree_unstaged_changes() {
+  local wt_path="$1"
+
+  git -C "$wt_path" restore --worktree -- .
+  git -C "$wt_path" clean -fd
+}
+
 resolve_repo_path() {
   local input_path="$1"
   local is_monorepo
@@ -125,6 +132,7 @@ fi
 
 if git show-ref --verify --quiet "refs/heads/$jira"; then
   git worktree add "$worktree_path" "$jira"
+  discard_worktree_unstaged_changes "$worktree_path"
   setup_native_node_modules "$worktree_path"
   if [[ -f "$submodule_path/.env" ]]; then
     cp "$submodule_path/.env" "$worktree_path/.env"
@@ -134,6 +142,7 @@ if git show-ref --verify --quiet "refs/heads/$jira"; then
 fi
 
 git worktree add -b "$jira" "$worktree_path"
+discard_worktree_unstaged_changes "$worktree_path"
 setup_native_node_modules "$worktree_path"
 if [[ -f "$submodule_path/.env" ]]; then
   cp "$submodule_path/.env" "$worktree_path/.env"

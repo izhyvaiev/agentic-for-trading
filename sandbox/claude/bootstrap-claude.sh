@@ -8,6 +8,10 @@ SANDBOX_AWS_DIR="${HOME}/.aws"
 CLAUDE_PERMISSION_HOOK_MOUNT_PATH="${CLAUDE_PERMISSION_HOOK_MOUNT_PATH:-}"
 SANDBOX_CLAUDE_PERMISSION_HOOK_PATH="${HOME}/.claude-code-fast-permission-hook"
 CLAUDE_PROJECT_DIR="${CLAUDE_PROJECT_DIR:-$PWD}"
+WORKSPACE_ROOT="${WORKSPACE_ROOT:-${CLAUDE_PROJECT_DIR}}"
+POSTGRES_BIN_DIR=""
+POSTGRES_DATA_DIR="${BOOTSTRAP_ROOT}/postgres14"
+POSTGRES_LOG_FILE="${BOOTSTRAP_ROOT}/postgres14.log"
 
 CODEARTIFACT_DOMAIN="${CYNOMI_CODEARTIFACT_DOMAIN:-cynomi}"
 CODEARTIFACT_REPOSITORY="${CYNOMI_CODEARTIFACT_REPOSITORY:-cynomi-npm}"
@@ -65,6 +69,204 @@ prepend_node_path() {
   esac
   export PATH="${CLAUDE_NODE_BIN_DIR}:${PATH}"
   export PLAYWRIGHT_NODEJS_PATH="${CLAUDE_NODE_BIN_DIR}/node"
+}
+
+read_db_connection_url_test() {
+  local env_file="$1"
+  local line
+  local value=""
+
+  if [ ! -f "${env_file}" ]; then
+    return 1
+  fi
+
+  while IFS= read -r line || [ -n "${line}" ]; do
+    case "${line}" in
+      [[:space:]]*'#'*)
+        continue
+        ;;
+    esac
+
+    if [[ "${line}" =~ ^[[:space:]]*export[[:space:]]+DB_CONNECTION_URL_TEST= ]]; then
+      value="${line#*=}"
+    elif [[ "${line}" =~ ^[[:space:]]*DB_CONNECTION_URL_TEST= ]]; then
+      value="${line#*=}"
+    fi
+  done < "${env_file}"
+
+  if [ -z "${value}" ]; then
+    return 1
+  fi
+
+  value="${value%$'\r'}"
+  value="${value#"${value%%[![:space:]]*}"}"
+  value="${value%"${value##*[![:space:]]}"}"
+
+  if [ "${#value}" -ge 2 ] && [ "${value:0:1}" = '"' ] && [ "${value: -1}" = '"' ]; then
+    value="${value:1:${#value}-2}"
+  elif [ "${#value}" -ge 2 ] && [ "${value:0:1}" = "'" ] && [ "${value: -1}" = "'" ]; then
+    value="${value:1:${#value}-2}"
+  fi
+
+  printf '%s' "${value}"
+}
+
+PARSED_DB_NAME=""
+PARSED_DB_USER=""
+PARSED_DB_PASSWORD=""
+PARSED_DB_PORT=""
+
+parse_postgres_connection_url() {
+  local url="$1"
+  local without_scheme
+  local authority
+  local host_part
+  local credentials
+  local path
+
+  PARSED_DB_NAME=""
+  PARSED_DB_USER=""
+  PARSED_DB_PASSWORD=""
+  PARSED_DB_PORT=""
+
+  case "${url}" in
+    postgres://*|postgresql://*)
+      ;;
+    *)
+      return 1
+      ;;
+  esac
+
+  without_scheme="${url#*://}"
+  authority="${without_scheme%%/*}"
+  path="${without_scheme#*/}"
+
+  if [ "${path}" = "${without_scheme}" ]; then
+    return 1
+  fi
+
+  PARSED_DB_NAME="${path%%\?*}"
+  PARSED_DB_NAME="${PARSED_DB_NAME%%#*}"
+  if [ -z "${PARSED_DB_NAME}" ]; then
+    return 1
+  fi
+
+  host_part="${authority}"
+  if [[ "${authority}" == *@* ]]; then
+    credentials="${authority%@*}"
+    host_part="${authority#*@}"
+
+    if [[ "${credentials}" == *:* ]]; then
+      PARSED_DB_USER="${credentials%%:*}"
+      PARSED_DB_PASSWORD="${credentials#*:}"
+    fi
+  fi
+
+  if [[ "${host_part}" == *:* ]]; then
+    PARSED_DB_PORT="${host_part##*:}"
+    if [[ ! "${PARSED_DB_PORT}" =~ ^[0-9]+$ ]]; then
+      PARSED_DB_PORT=""
+    fi
+  fi
+
+  return 0
+}
+
+resolve_postgres_bin_dir() {
+  local candidate
+
+  if [ -d "/usr/lib/postgresql/14/bin" ] && [ -x "/usr/lib/postgresql/14/bin/postgres" ]; then
+    POSTGRES_BIN_DIR="/usr/lib/postgresql/14/bin"
+    return 0
+  fi
+
+  for candidate in /usr/lib/postgresql/*/bin; do
+    if [ -x "${candidate}/postgres" ] && [ -x "${candidate}/pg_ctl" ] && [ -x "${candidate}/psql" ]; then
+      POSTGRES_BIN_DIR="${candidate}"
+    fi
+  done
+
+  [ -n "${POSTGRES_BIN_DIR}" ]
+}
+
+setup_local_postgres() {
+  local directory
+  local url
+  local postgres_port="5432"
+  local postgres_user=""
+  local postgres_password=""
+  local db_name
+  local db_owner="agent"
+  local -a db_names=()
+
+  if [ ! -d "${WORKSPACE_ROOT}" ]; then
+    return
+  fi
+
+  for directory in "${WORKSPACE_ROOT}"/*; do
+    if [ ! -d "${directory}" ]; then
+      continue
+    fi
+
+    url=""
+    if [ -f "${directory}/.env" ]; then
+      url="$(read_db_connection_url_test "${directory}/.env" || true)"
+    fi
+
+    if [ -z "${url}" ] && [ -f "${directory}/.development.env" ]; then
+      url="$(read_db_connection_url_test "${directory}/.development.env" || true)"
+    fi
+
+    if [ -z "${url}" ] || ! parse_postgres_connection_url "${url}"; then
+      continue
+    fi
+
+    db_names+=("${PARSED_DB_NAME}")
+    if [ -z "${postgres_user}" ] && [ -n "${PARSED_DB_USER}" ] && [ -n "${PARSED_DB_PASSWORD}" ]; then
+      postgres_user="${PARSED_DB_USER}"
+      postgres_password="${PARSED_DB_PASSWORD}"
+    fi
+
+    if [ "${postgres_port}" = "5432" ] && [ -n "${PARSED_DB_PORT}" ]; then
+      postgres_port="${PARSED_DB_PORT}"
+    fi
+  done
+
+  if [ "${#db_names[@]}" -eq 0 ]; then
+    return
+  fi
+
+  if ! resolve_postgres_bin_dir; then
+    echo "Postgres binaries are not available in sandbox image." >&2
+    return
+  fi
+
+  mkdir -p "${POSTGRES_DATA_DIR}"
+
+  if [ ! -f "${POSTGRES_DATA_DIR}/PG_VERSION" ]; then
+    "${POSTGRES_BIN_DIR}/initdb" -D "${POSTGRES_DATA_DIR}" --auth-local trust --auth-host trust >/dev/null
+  fi
+
+  if ! "${POSTGRES_BIN_DIR}/pg_isready" -h 127.0.0.1 -p "${postgres_port}" >/dev/null 2>&1; then
+    "${POSTGRES_BIN_DIR}/pg_ctl" -D "${POSTGRES_DATA_DIR}" -l "${POSTGRES_LOG_FILE}" -o "-h 127.0.0.1 -p ${postgres_port} -k ${POSTGRES_DATA_DIR}" start >/dev/null
+  fi
+
+  if [ -n "${postgres_user}" ] && [ -n "${postgres_password}" ]; then
+    db_owner="${postgres_user}"
+    "${POSTGRES_BIN_DIR}/psql" -h 127.0.0.1 -p "${postgres_port}" -d postgres -v ON_ERROR_STOP=1 -v db_user="${postgres_user}" -v db_password="${postgres_password}" <<'SQL'
+SELECT format('CREATE ROLE %I LOGIN PASSWORD %L', :'db_user', :'db_password')
+WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = :'db_user')\gexec
+SELECT format('ALTER ROLE %I LOGIN PASSWORD %L', :'db_user', :'db_password')\gexec
+SQL
+  fi
+
+  for db_name in "${db_names[@]}"; do
+    "${POSTGRES_BIN_DIR}/psql" -h 127.0.0.1 -p "${postgres_port}" -d postgres -v ON_ERROR_STOP=1 -v db_name="${db_name}" -v db_owner="${db_owner}" <<'SQL'
+SELECT format('CREATE DATABASE %I OWNER %I', :'db_name', :'db_owner')
+WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = :'db_name')\gexec
+SQL
+    "${POSTGRES_BIN_DIR}/psql" -h 127.0.0.1 -p "${postgres_port}" -d "${db_name}" -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION IF NOT EXISTS postgis;' >/dev/null
+  done
 }
 
 unset NPM_CONFIG_PREFIX || true
@@ -202,6 +404,8 @@ if [ -f .env ]; then
   . ./.env 2>/dev/null || true
   set +a
 fi
+
+setup_local_postgres
 
 prepend_node_path
 
