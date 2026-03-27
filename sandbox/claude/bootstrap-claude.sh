@@ -5,6 +5,8 @@ BOOTSTRAP_ROOT="${CLAUDE_BOOTSTRAP_ROOT:-${XDG_STATE_HOME:-$HOME/.local/state}/c
 NPM_STATE_DIR="${BOOTSTRAP_ROOT}/npm"
 AWS_MOUNT_DIR="${AWS_MOUNT_DIR:-$HOME/.aws}"
 SANDBOX_AWS_DIR="${HOME}/.aws"
+CLAUDE_PERMISSION_HOOK_MOUNT_PATH="${CLAUDE_PERMISSION_HOOK_MOUNT_PATH:-}"
+SANDBOX_CLAUDE_PERMISSION_HOOK_PATH="${HOME}/.claude-code-fast-permission-hook"
 CLAUDE_PROJECT_DIR="${CLAUDE_PROJECT_DIR:-$PWD}"
 
 CODEARTIFACT_DOMAIN="${CYNOMI_CODEARTIFACT_DOMAIN:-cynomi}"
@@ -14,6 +16,36 @@ CODEARTIFACT_OWNER="${CYNOMI_CODEARTIFACT_OWNER:-${CODEARTIFACT_DOMAIN_OWNER:-}}
 
 mkdir -p "${BOOTSTRAP_ROOT}" "${NPM_STATE_DIR}"
 chmod 700 "${BOOTSTRAP_ROOT}" "${NPM_STATE_DIR}"
+
+resolve_claude_permission_hook_mount_path() {
+  local candidate
+
+  for candidate in \
+    "${CLAUDE_PERMISSION_HOOK_MOUNT_PATH}" \
+    "/workspace/.claude-code-fast-permission-hook" \
+    "/workspaces/.claude-code-fast-permission-hook" \
+    "/mnt/workspaces/.claude-code-fast-permission-hook"; do
+    if [ -n "${candidate}" ] && [ -e "${candidate}" ]; then
+      printf '%s' "${candidate}"
+      return 0
+    fi
+  done
+
+  return 1
+}
+
+if RESOLVED_CLAUDE_PERMISSION_HOOK_MOUNT_PATH="$(resolve_claude_permission_hook_mount_path)"; then
+  if [ -e "${SANDBOX_CLAUDE_PERMISSION_HOOK_PATH}" ] && [ ! -L "${SANDBOX_CLAUDE_PERMISSION_HOOK_PATH}" ]; then
+    SANDBOX_CLAUDE_PERMISSION_HOOK_BACKUP_PATH="${BOOTSTRAP_ROOT}/claude-permission-hook-backup"
+    if [ ! -e "${SANDBOX_CLAUDE_PERMISSION_HOOK_BACKUP_PATH}" ]; then
+      mv "${SANDBOX_CLAUDE_PERMISSION_HOOK_PATH}" "${SANDBOX_CLAUDE_PERMISSION_HOOK_BACKUP_PATH}"
+    else
+      rm -rf "${SANDBOX_CLAUDE_PERMISSION_HOOK_PATH}"
+    fi
+  fi
+
+  ln -sfn "${RESOLVED_CLAUDE_PERMISSION_HOOK_MOUNT_PATH}" "${SANDBOX_CLAUDE_PERMISSION_HOOK_PATH}"
+fi
 
 export NPM_CONFIG_USERCONFIG="${NPM_STATE_DIR}/.npmrc"
 

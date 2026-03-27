@@ -57,6 +57,10 @@ if [ -d "${HOME}/.aws" ]; then
   EXTRA_WORKSPACES+=("${HOME}/.aws")
 fi
 
+if [ -e "${HOME}/.claude-code-fast-permission-hook" ]; then
+  EXTRA_WORKSPACES+=("${HOME}/.claude-code-fast-permission-hook")
+fi
+
 if ! docker sandbox ls --json | grep -q "${SANDBOX_NAME}"; then
   "${BUILD_IMAGE_SCRIPT}"
   docker sandbox create \
@@ -93,6 +97,7 @@ cat > "${BOOTSTRAP_ENV_FILE}" <<EOF
 WORKSPACE_ROOT=${WORKSPACE_ROOT}
 CLAUDE_PROJECT_DIR=${INVOCATION_DIR}
 AWS_MOUNT_DIR=${HOME}/.aws
+CLAUDE_PERMISSION_HOOK_MOUNT_PATH=${HOME}/.claude-code-fast-permission-hook
 CYNOMI_CODEARTIFACT_DOMAIN=$(read_config_value CYNOMI_CODEARTIFACT_DOMAIN)
 CYNOMI_CODEARTIFACT_OWNER=$(read_config_value CYNOMI_CODEARTIFACT_OWNER)
 CYNOMI_CODEARTIFACT_REPOSITORY=$(read_config_value CYNOMI_CODEARTIFACT_REPOSITORY)
