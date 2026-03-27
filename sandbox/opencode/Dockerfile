@@ -29,6 +29,9 @@ RUN apt-get update \
     libxkbcommon0 \
     libxrandr2 \
     netcat-openbsd \
+    postgresql \
+    postgresql-client \
+    postgresql-postgis \
     socat \
     unzip
 
@@ -105,6 +108,9 @@ RUN set -eux; \
   ln -sf "${PYTHON_BIN}" /usr/local/bin/python3; \
   rm -rf /var/lib/apt/lists/*
 
+COPY patch-npm-reify-symlink.sh /usr/local/bin/patch-npm-reify-symlink.sh
+RUN chmod +x /usr/local/bin/patch-npm-reify-symlink.sh
+
 RUN mkdir -p /var/lib/opencode-bootstrap
 
 COPY bootstrap-opencode.sh /usr/local/bin/bootstrap-opencode.sh
@@ -117,6 +123,8 @@ ENV PATH=/opt/git-ai/bin:${NVM_DIR}/versions/node/v20.18.2/bin:${PATH}
 
 RUN curl -fsSL "https://raw.githubusercontent.com/nvm-sh/nvm/${NVM_VERSION}/install.sh" | bash \
   && bash -lc 'unset NPM_CONFIG_PREFIX && . "${NVM_DIR}/nvm.sh" && nvm install "${OPENCODE_NODE_VERSION}" && nvm alias default "${OPENCODE_NODE_VERSION}" && nvm use default'
+
+RUN bash /usr/local/bin/patch-npm-reify-symlink.sh "${OPENCODE_NODE_VERSION}"
 
 RUN printf '%s\n' \
   'unset NPM_CONFIG_PREFIX' \

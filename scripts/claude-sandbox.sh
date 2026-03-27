@@ -10,8 +10,24 @@ INVOCATION_DIR="$(pwd)"
 SANDBOX_VERSION="${CLAUDE_SANDBOX_VERSION:-1}"
 SANDBOX_NAME="${CLAUDE_SANDBOX_NAME:-cynomi-claude-v${SANDBOX_VERSION}}"
 SANDBOX_TEMPLATE="${CLAUDE_SANDBOX_TEMPLATE:-cynomi/sandbox-claude:latest}"
+CLAUDE_NODE_VERSION="${CLAUDE_NODE_VERSION:-20.18.2}"
 BUILD_IMAGE_SCRIPT="${SCRIPT_DIR}/build-claude-sandbox-image.sh"
 MCP_HOST_PORTS=(8085 8747 8757 8767 8777 8787 8797)
+
+wait_for_sandbox() {
+  local attempts=0
+
+  while [ "${attempts}" -lt 60 ]; do
+    if docker sandbox exec "${SANDBOX_NAME}" true >/dev/null 2>&1; then
+      return 0
+    fi
+    attempts=$((attempts + 1))
+    sleep 1
+  done
+
+  echo "Sandbox ${SANDBOX_NAME} did not become ready in time." >&2
+  return 1
+}
 
 read_config_value() {
   local key="$1"
@@ -41,6 +57,10 @@ if [ -d "${HOME}/.aws" ]; then
   EXTRA_WORKSPACES+=("${HOME}/.aws")
 fi
 
+if [ -e "${HOME}/.claude-code-fast-permission-hook" ]; then
+  EXTRA_WORKSPACES+=("${HOME}/.claude-code-fast-permission-hook")
+fi
+
 if ! docker sandbox ls --json | grep -q "${SANDBOX_NAME}"; then
   "${BUILD_IMAGE_SCRIPT}"
   docker sandbox create \
@@ -50,6 +70,8 @@ if ! docker sandbox ls --json | grep -q "${SANDBOX_NAME}"; then
     "${WORKSPACE_ROOT}" \
     "${EXTRA_WORKSPACES[@]}"
 fi
+
+wait_for_sandbox
 
 PROXY_POLICY_ARGS=(
   --allow-cidr "::1/128"
@@ -75,6 +97,7 @@ cat > "${BOOTSTRAP_ENV_FILE}" <<EOF
 WORKSPACE_ROOT=${WORKSPACE_ROOT}
 CLAUDE_PROJECT_DIR=${INVOCATION_DIR}
 AWS_MOUNT_DIR=${HOME}/.aws
+CLAUDE_PERMISSION_HOOK_MOUNT_PATH=${HOME}/.claude-code-fast-permission-hook
 CYNOMI_CODEARTIFACT_DOMAIN=$(read_config_value CYNOMI_CODEARTIFACT_DOMAIN)
 CYNOMI_CODEARTIFACT_OWNER=$(read_config_value CYNOMI_CODEARTIFACT_OWNER)
 CYNOMI_CODEARTIFACT_REPOSITORY=$(read_config_value CYNOMI_CODEARTIFACT_REPOSITORY)
@@ -85,7 +108,7 @@ CODEARTIFACT_DOMAIN_OWNER=$(read_config_value CODEARTIFACT_DOMAIN_OWNER)
 CODEARTIFACT_REPOSITORY=$(read_config_value CODEARTIFACT_REPOSITORY)
 AWS_REGION=$(read_config_value AWS_REGION)
 AWS_DEFAULT_REGION=$(read_config_value AWS_DEFAULT_REGION)
-PLAYWRIGHT_NODEJS_PATH=/home/agent/.nvm/versions/node/v20.18.2/bin/node
+PLAYWRIGHT_NODEJS_PATH=/home/agent/.nvm/versions/node/v${CLAUDE_NODE_VERSION}/bin/node
 EOF
 
 AWS_PROFILE_VALUE="$(read_config_value AWS_PROFILE)"

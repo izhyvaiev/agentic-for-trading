@@ -16,6 +16,25 @@ fi
 
 project_root=$(pwd -P)
 CYNOMISH_CONFIG="$project_root/cynomish.json"
+NM_NATIVE_ROOT="$HOME/.node_modules_native"
+
+setup_native_node_modules() {
+  local wt_path="$1"
+  local wt_name
+  wt_name=$(basename "$wt_path")
+  local native_nm="$NM_NATIVE_ROOT/$wt_name/node_modules"
+
+  mkdir -p "$native_nm"
+  ln -sfn "$native_nm" "$wt_path/node_modules"
+  (cd "$wt_path" && npm i)
+}
+
+discard_worktree_unstaged_changes() {
+  local wt_path="$1"
+
+  git -C "$wt_path" restore --worktree -- .
+  git -C "$wt_path" clean -fd
+}
 
 resolve_repo_path() {
   local input_path="$1"
@@ -113,7 +132,8 @@ fi
 
 if git show-ref --verify --quiet "refs/heads/$jira"; then
   git worktree add "$worktree_path" "$jira"
-  (cd "$worktree_path" && npm i)
+  discard_worktree_unstaged_changes "$worktree_path"
+  setup_native_node_modules "$worktree_path"
   if [[ -f "$submodule_path/.env" ]]; then
     cp "$submodule_path/.env" "$worktree_path/.env"
   fi
@@ -122,7 +142,8 @@ if git show-ref --verify --quiet "refs/heads/$jira"; then
 fi
 
 git worktree add -b "$jira" "$worktree_path"
-(cd "$worktree_path" && npm i)
+discard_worktree_unstaged_changes "$worktree_path"
+setup_native_node_modules "$worktree_path"
 if [[ -f "$submodule_path/.env" ]]; then
   cp "$submodule_path/.env" "$worktree_path/.env"
 fi
