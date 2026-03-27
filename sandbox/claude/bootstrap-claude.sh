@@ -8,6 +8,9 @@ SANDBOX_AWS_DIR="${HOME}/.aws"
 CLAUDE_PERMISSION_HOOK_MOUNT_PATH="${CLAUDE_PERMISSION_HOOK_MOUNT_PATH:-}"
 SANDBOX_CLAUDE_PERMISSION_HOOK_PATH="${HOME}/.claude-code-fast-permission-hook"
 CLAUDE_PROJECT_DIR="${CLAUDE_PROJECT_DIR:-$PWD}"
+HOST_POSTGRES_PORT="${HOST_POSTGRES_PORT:-5432}"
+SANDBOX_POSTGRES_PORT="${SANDBOX_POSTGRES_PORT:-5432}"
+POSTGRES_TUNNEL_PID_FILE="${BOOTSTRAP_ROOT}/postgres-tunnel.pid"
 
 CODEARTIFACT_DOMAIN="${CYNOMI_CODEARTIFACT_DOMAIN:-cynomi}"
 CODEARTIFACT_REPOSITORY="${CYNOMI_CODEARTIFACT_REPOSITORY:-cynomi-npm}"
@@ -71,6 +74,39 @@ unset NPM_CONFIG_PREFIX || true
 . "${NVM_DIR}/nvm.sh"
 nvm use "${CLAUDE_NODE_VERSION}" >/dev/null
 prepend_node_path
+
+start_postgres_tunnel() {
+  if ! command -v socat >/dev/null 2>&1 || ! command -v nc >/dev/null 2>&1; then
+    return
+  fi
+
+  if [ -f "${POSTGRES_TUNNEL_PID_FILE}" ]; then
+    local existing_pid
+    existing_pid="$(cat "${POSTGRES_TUNNEL_PID_FILE}" 2>/dev/null || true)"
+    if [ -n "${existing_pid}" ] && kill -0 "${existing_pid}" >/dev/null 2>&1; then
+      return
+    fi
+    rm -f "${POSTGRES_TUNNEL_PID_FILE}"
+  fi
+
+  if nc -z 127.0.0.1 "${SANDBOX_POSTGRES_PORT}" >/dev/null 2>&1; then
+    return
+  fi
+
+  socat "TCP-LISTEN:${SANDBOX_POSTGRES_PORT},fork,reuseaddr" "EXEC:nc -X connect -x host.docker.internal:3128 localhost ${HOST_POSTGRES_PORT}" >/dev/null 2>&1 &
+  printf '%s\n' "$!" > "${POSTGRES_TUNNEL_PID_FILE}"
+}
+
+rewrite_db_connection_url_test() {
+  if [ -z "${DB_CONNECTION_URL_TEST:-}" ]; then
+    return
+  fi
+
+  local rewritten_url
+  rewritten_url="$(printf '%s' "${DB_CONNECTION_URL_TEST}" | sed -E "s#@host\.docker\.internal(:${HOST_POSTGRES_PORT})?/#@localhost:${SANDBOX_POSTGRES_PORT}/#")"
+  DB_CONNECTION_URL_TEST="${rewritten_url}"
+  export DB_CONNECTION_URL_TEST
+}
 
 if [ "$(node -v)" != "v${CLAUDE_NODE_VERSION}" ]; then
   echo "Expected node v${CLAUDE_NODE_VERSION} via nvm, got $(node -v)." >&2
@@ -199,6 +235,9 @@ if [ -f .env ]; then
   . ./.env 2>/dev/null || true
   set +a
 fi
+
+start_postgres_tunnel
+rewrite_db_connection_url_test
 
 prepend_node_path
 
