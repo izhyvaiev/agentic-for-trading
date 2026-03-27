@@ -22,9 +22,23 @@ if [ ! -s "${NVM_DIR}/nvm.sh" ]; then
   exit 1
 fi
 
+CLAUDE_NODE_BIN_DIR="${NVM_DIR}/versions/node/v${CLAUDE_NODE_VERSION}/bin"
+
+prepend_node_path() {
+  case ":${PATH}:" in
+    *":${CLAUDE_NODE_BIN_DIR}:"*)
+      PATH="${PATH//"${CLAUDE_NODE_BIN_DIR}:"/}"
+      PATH="${PATH//":${CLAUDE_NODE_BIN_DIR}"/}"
+      ;;
+  esac
+  export PATH="${CLAUDE_NODE_BIN_DIR}:${PATH}"
+  export PLAYWRIGHT_NODEJS_PATH="${CLAUDE_NODE_BIN_DIR}/node"
+}
+
 unset NPM_CONFIG_PREFIX || true
 . "${NVM_DIR}/nvm.sh"
 nvm use "${CLAUDE_NODE_VERSION}" >/dev/null
+prepend_node_path
 
 if [ "$(node -v)" != "v${CLAUDE_NODE_VERSION}" ]; then
   echo "Expected node v${CLAUDE_NODE_VERSION} via nvm, got $(node -v)." >&2
@@ -153,6 +167,8 @@ if [ -f .env ]; then
   . ./.env 2>/dev/null || true
   set +a
 fi
+
+prepend_node_path
 
 CLAUDE_BIN="$(command -v claude)"
 
