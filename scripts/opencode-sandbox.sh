@@ -13,8 +13,6 @@ SANDBOX_TEMPLATE="${OPENCODE_SANDBOX_TEMPLATE:-cynomi/sandbox-opencode:latest}"
 OPENCODE_NODE_VERSION="${OPENCODE_NODE_VERSION:-20.18.2}"
 BUILD_IMAGE_SCRIPT="${SCRIPT_DIR}/build-opencode-sandbox-image.sh"
 MCP_HOST_PORTS=(8085 8747 8757 8767 8777 8787 8797)
-HOST_POSTGRES_PORT="${HOST_POSTGRES_PORT:-5432}"
-SANDBOX_POSTGRES_PORT="${SANDBOX_POSTGRES_PORT:-5432}"
 
 wait_for_sandbox() {
   local attempts=0
@@ -88,7 +86,6 @@ PROXY_POLICY_ARGS=(
 for mcp_port in "${MCP_HOST_PORTS[@]}"; do
   PROXY_POLICY_ARGS+=(--allow-host "localhost:${mcp_port}")
 done
-PROXY_POLICY_ARGS+=(--allow-host "localhost:${HOST_POSTGRES_PORT}")
 docker sandbox network proxy "${SANDBOX_NAME}" "${PROXY_POLICY_ARGS[@]}" >/dev/null
 
 BOOTSTRAP_ENV_FILE="$(mktemp)"
@@ -115,8 +112,6 @@ CODEARTIFACT_REPOSITORY=$(read_config_value CODEARTIFACT_REPOSITORY)
 AWS_REGION=$(read_config_value AWS_REGION)
 AWS_DEFAULT_REGION=$(read_config_value AWS_DEFAULT_REGION)
 PLAYWRIGHT_NODEJS_PATH=/home/agent/.nvm/versions/node/v${OPENCODE_NODE_VERSION}/bin/node
-HOST_POSTGRES_PORT=${HOST_POSTGRES_PORT}
-SANDBOX_POSTGRES_PORT=${SANDBOX_POSTGRES_PORT}
 EOF
 
 AWS_PROFILE_VALUE="$(read_config_value AWS_PROFILE)"
