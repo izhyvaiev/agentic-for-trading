@@ -1,0 +1,10 @@
+{
+  "command": "../scripts/run-rss-mcp.sh",
+  "contexts": [
+    "main"
+  ],
+  "port": 8737,
+  "healthPort": 8738,
+  "logLevel": "info",
+  "toolCallTimeoutMs": 30000
+}

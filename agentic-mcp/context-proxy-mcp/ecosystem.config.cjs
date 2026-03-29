@@ -1,9 +1,9 @@
 module.exports = {
   apps: [
     {
-      name: 'postgres',
+      name: 'sqlite',
       script: 'npm',
-      args: 'run start -- --config ./configs/postgres.json',
+      args: 'run start -- --config ./configs/sqlite.json',
     },
     {
       name: 'claude-context',
@@ -11,24 +11,29 @@ module.exports = {
       args: 'run start -- --config ./configs/claude-context.json',
     },
     {
-      name: 'kibana',
+      name: 'finance-tools',
       script: 'npm',
-      args: 'run start -- --config ./configs/kibana.json',
+      args: 'run start -- --config ./configs/finance-tools.json',
     },
     {
-      name: 'atlassian-mcp',
+      name: 'google-news',
       script: 'npm',
-      args: 'run start -- --config ./configs/atlassian.json',
+      args: 'run start -- --config ./configs/google-news.json',
     },
     {
-      name: 'figma-mcp',
+      name: 'trading212',
       script: 'npm',
-      args: 'run start -- --config ./configs/figma.json',
+      args: 'run start -- --config ./configs/trading212.json',
     },
     {
-      name: 'code-graph-context',
+      name: 'rss',
       script: 'npm',
-      args: 'run start -- --config ./configs/code-graph-context.json',
+      args: 'run start -- --config ./configs/rss.json',
+    },
+    {
+      name: 'newsapi',
+      script: 'npm',
+      args: 'run start -- --config ./configs/newsapi.json',
     },
   ],
 };

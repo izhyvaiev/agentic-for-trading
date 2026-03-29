@@ -1,0 +1,16 @@
+.DS_Store
+.env
+.venv
+**/__pycache__
+dist
+*.ipynb
+.cursorrules
+example.py
+.roo/mcp.json
+**/.cache
+src/investor_agent/.cache/
+yfinance.cache
+data/*.db
+data/*.pkl
+*.csv
+*.png

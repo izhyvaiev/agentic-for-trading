@@ -37,18 +37,6 @@
         ]
       }
     },
-    "elastic-mcp": {
-      "description": "Elasticsearch MCP Server",
-      "directory": "agentic-mcp/elastic-mcp",
-      "setup": {
-        "steps": [
-          {
-            "type": "docker compose",
-            "description": "Start Elasticsearch MCP container"
-          }
-        ]
-      }
-    },
     "context-proxy-mcp": {
       "description": "Context Proxy MCP (Streamable HTTP proxy)",
       "directory": "agentic-mcp/context-proxy-mcp",

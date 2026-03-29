@@ -1,0 +1,10 @@
+{
+  "command": "../scripts/run-sqlite-mcp.sh",
+  "contexts": [
+    "main"
+  ],
+  "port": 8787,
+  "healthPort": 8788,
+  "logLevel": "info",
+  "toolCallTimeoutMs": 30000
+}

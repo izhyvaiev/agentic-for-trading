@@ -1,0 +1,10 @@
+{
+  "command": "../scripts/run-finance-tools-mcp.sh",
+  "contexts": [
+    "default"
+  ],
+  "port": 8757,
+  "healthPort": 8758,
+  "logLevel": "info",
+  "toolCallTimeoutMs": 30000
+}

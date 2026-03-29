@@ -1,8 +1,0 @@
-{
-  "command": "../scripts/run-atlassian-mcp.sh",
-  "contexts": ["default"],
-  "port": 8747,
-  "healthPort": 8748,
-  "logLevel": "info",
-  "toolCallTimeoutMs": 30000
-}

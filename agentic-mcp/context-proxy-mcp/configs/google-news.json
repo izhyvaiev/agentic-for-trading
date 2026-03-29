@@ -1,0 +1,10 @@
+{
+  "command": "../scripts/run-google-news-mcp.sh",
+  "contexts": [
+    "main"
+  ],
+  "port": 8747,
+  "healthPort": 8748,
+  "logLevel": "info",
+  "toolCallTimeoutMs": 30000
+}

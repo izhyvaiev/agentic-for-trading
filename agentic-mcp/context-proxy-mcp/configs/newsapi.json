@@ -1,0 +1,10 @@
+{
+  "command": "../scripts/run-newsapi-mcp.sh",
+  "contexts": [
+    "default"
+  ],
+  "port": 8727,
+  "healthPort": 8728,
+  "logLevel": "info",
+  "toolCallTimeoutMs": 30000
+}

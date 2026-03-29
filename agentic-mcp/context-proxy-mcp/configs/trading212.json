@@ -1,0 +1,10 @@
+{
+  "command": "../scripts/run-trading212-mcp.sh",
+  "contexts": [
+    "default"
+  ],
+  "port": 8717,
+  "healthPort": 8718,
+  "logLevel": "info",
+  "toolCallTimeoutMs": 30000
+}
