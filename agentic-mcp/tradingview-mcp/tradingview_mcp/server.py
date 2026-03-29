@@ -17,6 +17,9 @@ from tradingview_scraper.symbols.screener import Screener
 from tradingview_scraper.symbols.symbol_markets import SymbolMarkets
 from tradingview_scraper.symbols.technicals import Indicators
 
+MAX_PAGE = 20
+MAX_LIMIT = 200
+
 
 @dataclass(frozen=True)
 class SymbolParts:
@@ -95,6 +98,24 @@ def _unwrap_data(result: Any) -> Any:
     return normalized
 
 
+def _validate_page_range(start_page: int, end_page: int) -> tuple[int, int]:
+    if start_page < 1 or end_page < 1:
+        raise ValueError("start_page and end_page must be >= 1")
+    if start_page > end_page:
+        raise ValueError("start_page must be <= end_page")
+    if start_page > MAX_PAGE or end_page > MAX_PAGE:
+        raise ValueError(f"start_page and end_page must be <= {MAX_PAGE}")
+    return start_page, end_page
+
+
+def _validate_limit(limit: int) -> int:
+    if limit < 1:
+        raise ValueError("limit must be >= 1")
+    if limit > MAX_LIMIT:
+        raise ValueError(f"limit must be <= {MAX_LIMIT}")
+    return limit
+
+
 def create_server(host: str = "127.0.0.1", port: int = 8000) -> FastMCP:
     mcp = FastMCP(name="tradingview-mcp", host=host, port=port)
 
@@ -119,13 +140,22 @@ def create_server(host: str = "127.0.0.1", port: int = 8000) -> FastMCP:
         sort: str = "popular",
     ) -> dict[str, Any]:
         symbol_parts = _normalize_symbol(symbol=symbol, exchange=exchange)
+        if symbol_parts.exchange:
+            raise ValueError(
+                "get_symbol_ideas supports symbol-only lookup. "
+                "Pass an unqualified symbol and omit exchange."
+            )
+        validated_start_page, validated_end_page = _validate_page_range(
+            start_page=start_page,
+            end_page=end_page,
+        )
         data = ideas.scrape(
             symbol=symbol_parts.symbol,
-            startPage=start_page,
-            endPage=end_page,
+            startPage=validated_start_page,
+            endPage=validated_end_page,
             sort=sort,
         )
-        return {"ok": True, "symbol": symbol_parts.full_symbol, "data": data}
+        return {"ok": True, "symbol": symbol_parts.symbol, "data": data}
 
     @mcp.tool()
     def get_symbol_indicators(
@@ -136,7 +166,7 @@ def create_server(host: str = "127.0.0.1", port: int = 8000) -> FastMCP:
         all_indicators: bool = False,
     ) -> dict[str, Any]:
         symbol_parts = _normalize_symbol(symbol=symbol, exchange=exchange)
-        resolved_exchange = symbol_parts.exchange or "BITSTAMP"
+        resolved_exchange = _require_exchange(symbol_parts)
         use_all = all_indicators or not indicators_list
 
         result = indicators.scrape(
@@ -230,7 +260,13 @@ def create_server(host: str = "127.0.0.1", port: int = 8000) -> FastMCP:
         fields: list[str] | None = None,
         limit: int = 50,
     ) -> dict[str, Any]:
-        result = market_movers.scrape(market=market, category=category, fields=fields, limit=limit)
+        validated_limit = _validate_limit(limit)
+        result = market_movers.scrape(
+            market=market,
+            category=category,
+            fields=fields,
+            limit=validated_limit,
+        )
         normalized = _raise_on_failed_status(result)
         return {
             "ok": True,
@@ -249,13 +285,14 @@ def create_server(host: str = "127.0.0.1", port: int = 8000) -> FastMCP:
         sort_order: str = "desc",
         limit: int = 50,
     ) -> dict[str, Any]:
+        validated_limit = _validate_limit(limit)
         result = screener.screen(
             market=market,
             filters=filters,
             columns=columns,
             sort_by=sort_by,
             sort_order=sort_order,
-            limit=limit,
+            limit=validated_limit,
         )
         normalized = _raise_on_failed_status(result)
         return {
@@ -274,11 +311,12 @@ def create_server(host: str = "127.0.0.1", port: int = 8000) -> FastMCP:
         limit: int = 150,
     ) -> dict[str, Any]:
         symbol_parts = _normalize_symbol(symbol)
+        validated_limit = _validate_limit(limit)
         result = symbol_markets.scrape(
             symbol=symbol_parts.symbol,
             scanner=scanner,
             columns=columns,
-            limit=limit,
+            limit=validated_limit,
         )
         normalized = _raise_on_failed_status(result)
         return {
@@ -297,7 +335,13 @@ def create_server(host: str = "127.0.0.1", port: int = 8000) -> FastMCP:
         columns: list[str] | None = None,
         limit: int = 50,
     ) -> dict[str, Any]:
-        result = markets.get_top_stocks(market=market, by=by, columns=columns, limit=limit)
+        validated_limit = _validate_limit(limit)
+        result = markets.get_top_stocks(
+            market=market,
+            by=by,
+            columns=columns,
+            limit=validated_limit,
+        )
         normalized = _raise_on_failed_status(result)
         return {
             "ok": True,
@@ -346,7 +390,8 @@ def create_server(host: str = "127.0.0.1", port: int = 8000) -> FastMCP:
         limit: int = 50,
     ) -> dict[str, Any]:
         symbol_parts = _normalize_symbol(symbol=symbol, exchange=exchange)
-        result = minds.get_minds(symbol=symbol_parts.full_symbol, sort=sort, limit=limit)
+        validated_limit = _validate_limit(limit)
+        result = minds.get_minds(symbol=symbol_parts.full_symbol, sort=sort, limit=validated_limit)
         normalized = _raise_on_failed_status(result)
         return {
             "ok": True,

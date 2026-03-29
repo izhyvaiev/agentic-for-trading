@@ -35,5 +35,10 @@ module.exports = {
       script: 'npm',
       args: 'run start -- --config ./configs/newsapi.json',
     },
+    {
+      name: 'tradingview',
+      script: '../scripts/run-tradingview-mcp.sh',
+      args: ''
+    },
   ],
 };

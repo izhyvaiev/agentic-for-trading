@@ -10,10 +10,6 @@
       "type": "remote",
       "url": "http://localhost:8787/mcp"
     },
-    "CodeGraphContext": {
-      "type": "remote",
-      "url": "http://localhost:8777/mcp"
-    },
     "ref": {
       "type": "remote",
       "url": "https://api.ref.tools/mcp",
@@ -24,13 +20,6 @@
     "exa": {
       "type": "remote",
       "url": "https://mcp.exa.ai/mcp?exaApiKey={env:EXA_API_KEY}"
-    },
-    "TradingView":{
-      "type": "remote",
-      "url": "https://mcp.apify.com/?tools=mscraper/tradingview-stock-scrape",
-      "headers": {
-        "Authorization": "Bearer {env:APIFY_API_KEY}"
-      }
     },
     "finance-tools":{
       "type": "remote",
@@ -51,6 +40,10 @@
     "trading212":{
       "type": "remote",
       "url": "http://localhost:8717/mcp"
+    },
+    "tradingview":{
+      "type": "remote",
+      "url": "http://localhost:8707/mcp"
     },
     "shibui-finance": {
       "type": "remote",

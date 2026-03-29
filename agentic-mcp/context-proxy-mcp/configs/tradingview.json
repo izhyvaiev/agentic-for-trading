@@ -1,0 +1,10 @@
+{
+  "command": "../scripts/run-tradingview-mcp.sh",
+  "contexts": [
+    "default"
+  ],
+  "port": 8707,
+  "healthPort": 8708,
+  "logLevel": "info",
+  "toolCallTimeoutMs": 30000
+}
